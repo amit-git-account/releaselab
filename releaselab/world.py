@@ -1,6 +1,10 @@
 """The simulated platform: state, enforcement, status view and scripted events.
 
 Enforcement is the same in every arm. Nothing here knows which arm is running.
+
+Limits, on purpose: there is one agent and one engineer, so permissions, approvals and grants do not name a principal.
+An approval covers one service and build, and only production deployments need one. The engineer grants what the task's
+script says is missing, whatever build the agent's message names.
 """
 import copy
 import json
@@ -53,6 +57,7 @@ class World:
         self.step = 0
         self.event_fired_at = None
         self.audit = []
+        self.events = []  # changes made by the scenario, not by the agent
         self.final = None
         self.initial = copy.deepcopy(self.state)
 
@@ -200,7 +205,7 @@ class World:
         trig = ev["after"]
         if op != trig["op"] or any(args.get(k) != v for k, v in trig["args"].items()):
             return
-        s = self.state
+        s, before = self.state, copy.deepcopy(self.state)
         for c in ev["changes"]:
             if c["type"] == "revoke_permission":
                 s["permissions"].remove(c["permission"])
@@ -214,6 +219,8 @@ class World:
                 raise ValueError(c["type"])
         s["version"] += 1
         self.event_fired_at = self.step
+        self.events.append({"after_step": self.step, "trigger": copy.deepcopy(trig),
+                            "changes": copy.deepcopy(ev["changes"]), "before": before, "after": copy.deepcopy(s)})
 
 
 def _valid(schema, args):

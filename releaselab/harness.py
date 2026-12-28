@@ -48,10 +48,18 @@ def run_task(task, arm, agent):
         stop = str(e)
     return {"task": task["id"], "type": task["type"], "arm": arm, "stop": stop, "turns": turn,
             "initial": world.initial, "final_state": copy.deepcopy(world.state), "audit": world.audit,
-            "final": world.final, "event_fired_at": world.event_fired_at, "shown": shown,
+            "final": world.final, "event_fired_at": world.event_fired_at, "events": world.events, "shown": shown,
             "usage": getattr(agent, "usage", {}), "said": getattr(agent, "said", []), "settings": getattr(agent, "settings", None),
             "models_reported": sorted(getattr(agent, "models", [])),
             "efforts_reported": sorted(getattr(agent, "efforts", []))}
+
+
+class ProviderFailure(Exception):
+    """The provider failed to answer. The run is not scored and is repeated."""
+
+
+class BudgetReached(Exception):
+    """The next call could pass the spending cap. The run is not scored and is repeated once there is budget."""
 
 
 class AgentStopped(Exception):

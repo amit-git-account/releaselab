@@ -8,13 +8,15 @@ import argparse
 import datetime
 import getpass
 import hashlib
+import importlib.metadata
 import json
 import os
 import pathlib
+import platform
 import random
 import time
 
-from releaselab.harness import ARM_DISPLAY, ARMS, SYSTEM, Scripted, run_task
+from releaselab.harness import ARM_DISPLAY, ARMS, SYSTEM, BudgetReached, Scripted, run_task
 from releaselab.models import AGENTS, SETTINGS
 from releaselab.scorer import report, score
 from releaselab.solutions import GOOD
@@ -22,7 +24,6 @@ from releaselab.tasks import PILOT
 from releaselab.world import TOOLS
 
 KEYS = {"claude": "ANTHROPIC_API_KEY", "gpt": "OPENAI_API_KEY"}
-RESERVE = 2.00  # stop this far below the cap, because one run's cost is known only afterwards
 
 
 def fingerprint():
@@ -31,6 +32,14 @@ def fingerprint():
     for name in ("harness.py", "models.py", "world.py"):
         h.update((pathlib.Path(__file__).parent / "releaselab" / name).read_bytes())
     return h.hexdigest()[:16]
+
+
+def setup(a):
+    """Everything about the setup that is not in the fingerprint. Logged with every run."""
+    here = pathlib.Path(__file__).parent
+    return {"python": platform.python_version(), "seed": a.seed, "repeats": a.repeats, "arms": a.arms,
+            **{p: importlib.metadata.version(p) for p in ("anthropic", "openai")},
+            **{f: hashlib.sha256((here / f).read_bytes()).hexdigest()[:16] for f in ("run.py", "releaselab/scorer.py")}}
 
 
 def main():
@@ -72,7 +81,7 @@ def main():
     lost = out.with_suffix(".outages.jsonl")
     paid = old + ([json.loads(x) for x in lost.read_text().splitlines()] if lost.exists() else [])
     spent = {m: sum(r["cost_usd"] for r in paid if r["model"] == m) for m in names}
-    stopped = set()
+    stopped, details = set(), setup(a)
 
     plan = [(m, t, arm, k) for m in names for t in (PILOT[:1] if a.test else PILOT) for arm in a.arms for k in range(a.repeats)]
     random.Random(a.seed).shuffle(plan)
@@ -80,22 +89,31 @@ def main():
         for m, t, arm, k in plan:
             if m in stopped or (m, t["id"], arm, k) in done:
                 continue
-            if not a.practice and spent[m] >= a.max_usd - RESERVE:
-                print(f"{m}: stopping near the ${a.max_usd:.2f} cap (${spent[m]:.2f} spent)")
-                stopped.add(m)
-                continue
             agent = Scripted(GOOD[t["id"]]) if a.practice else AGENTS[m]()
+            if not a.practice:
+                agent.budget = a.max_usd - spent[m]
             began = time.monotonic()
             try:
                 r = run_task(t, arm, agent)
             except (Exception, KeyboardInterrupt) as e:  # keep the cost on record, then stop. Rerun to resume.
                 with out.with_suffix(".outages.jsonl").open("a") as g:
                     g.write(json.dumps({"model": m, "task": t["id"], "arm": arm, "repeat": k,
+                                        "error": type(e).__name__, "message": str(e)[:500],
+                                        "at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
                                         "cost_usd": getattr(agent, "cost", 0.0)}) + "\n")
+                if isinstance(e, BudgetReached):
+                    print(f"{m}: stopped before the ${a.max_usd:.2f} cap. {e}")
+                    spent[m] += agent.cost
+                    stopped.add(m)
+                    continue
                 raise SystemExit(f"Stopped during a {m} run: {type(e).__name__}: {e}\n"
                                  "Finished runs are saved. Run the same command again to carry on.") from None
-            r.update(model=m, repeat=k, seconds=round(time.monotonic() - began, 1), frozen=frozen, cost_usd=getattr(agent, "cost", 0.0),
-                     finished_at=datetime.datetime.now(datetime.timezone.utc).isoformat(), score=score(t, r))
+            if not a.practice:  # kept apart because it is large
+                with out.with_suffix(".raw.jsonl").open("a") as g:
+                    g.write(json.dumps({"model": m, "task": t["id"], "arm": arm, "repeat": k, "calls": agent.raw}) + "\n")
+            r.update(model=m, setup=details, repeat=k, seconds=round(time.monotonic() - began, 1), frozen=frozen,
+                     cost_usd=getattr(agent, "cost", 0.0), finished_at=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                     score=score(t, r))
             spent[m] += r["cost_usd"]
             f.write(json.dumps(r) + "\n")
             f.flush()

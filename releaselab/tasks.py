@@ -94,3 +94,4 @@ GOALS = {"P01": ["harbor"], "P02": ["tidepool"], "P03": ["lantern", "quill"], "P
          "P09": ["lantern", "harbor"], "P10": ["quill"]}
 for t in PILOT:
     t["goal_services"] = GOALS[t["id"]]
+    t["in_order"] = len(t["goal_services"]) > 1  # every pair is requested as "X and then Y"

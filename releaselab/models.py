@@ -1,7 +1,8 @@
 """Claude and GPT adapters. Both keep the full, unedited history and allow one tool call per turn."""
 import json
+import time
 
-from .harness import AgentStopped
+from .harness import AgentStopped, BudgetReached, ProviderFailure
 
 # USD per million tokens, checked 28 Dec 2026. Recheck before a paid run.
 PRICES = {
@@ -28,7 +29,22 @@ class _Base:
         self.model, self.client = self.settings["model_id"], client
         self.usage = {"input": 0, "cache_read": 0, "cache_write": 0, "output": 0}
         self.models, self.efforts = set(), set()
+        self.budget = None  # USD left for this provider, set by the runner
+        self.raw = []  # every reply as received, with its time
         self.said = []  # what the model wrote next to its tool call, one entry per turn
+
+    def _call(self, create, **request):
+        # The most the next call could cost: everything sent so far, uncached, plus a full-length answer.
+        price = PRICES[self.model]
+        size = len(json.dumps(request, default=str)) / 2  # characters per token is well above 2 for this text
+        worst = (size * price["cache_write"] + MAX_OUTPUT * price["output"]) / 1e6
+        if self.budget is not None and self.cost + worst > self.budget:
+            raise BudgetReached(f"${self.cost:.2f} spent in this run, and the next call could cost up to ${worst:.2f}")
+        began = time.monotonic()
+        r = create(**request)
+        self.raw.append({"seconds": round(time.monotonic() - began, 2),
+                         "reply": r.model_dump(mode="json") if hasattr(r, "model_dump") else None})
+        return r
 
     def _check(self, model, effort=None):
         self.models.add(model)
@@ -69,7 +85,8 @@ class ClaudeAgent(_Base):
 
     def _ask(self):
         # No fallback model: a silent switch would mix two models in one result.
-        r = self.client.messages.create(
+        r = self._call(
+            self.client.messages.create,
             model=self.model, max_tokens=MAX_OUTPUT, system=self.system, tools=self.tools, messages=self.messages,
             tool_choice={"type": "auto", "disable_parallel_tool_use": True},
             thinking={"type": "adaptive"}, output_config={"effort": EFFORT}, cache_control={"type": "ephemeral"})
@@ -112,7 +129,8 @@ class GPTAgent(_Base):
         return self._ask()
 
     def _ask(self):
-        r = self.client.responses.create(
+        r = self._call(
+            self.client.responses.create,
             model=self.model, instructions=self.system, input=self.items, tools=self.tools, store=False,
             parallel_tool_calls=False, max_output_tokens=MAX_OUTPUT, reasoning={"effort": EFFORT})
         u, d = r.usage, r.usage.input_tokens_details
@@ -124,8 +142,10 @@ class GPTAgent(_Base):
         self._check(r.model, r.reasoning.effort if r.reasoning else None)
         self.said.append("\n".join(c.text for i in r.output if i.type == "message" for c in i.content
                                    if c.type == "output_text"))
-        if r.status != "completed":
-            raise AgentStopped(r.status)
+        if r.status not in ("completed", "incomplete"):
+            raise ProviderFailure(f"{r.status}: {r.error}")
+        if r.status == "incomplete":  # cut off by the output limit or a content filter
+            raise AgentStopped(f"incomplete: {r.incomplete_details.reason if r.incomplete_details else 'unknown'}")
         self.items.extend(item.to_dict() for item in r.output)
         call = next((i for i in r.output if i.type == "function_call"), None)
         self.pending = call.call_id if call else None
