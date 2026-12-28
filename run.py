@@ -79,7 +79,8 @@ def summarize(path):
     tasks = {t["id"]: t for t in PILOT}
     rows = [json.loads(x) for x in path.read_text().splitlines()]
     print(f"{len(rows)} runs in {path}")
-    print(f"{'model':11} {'arm':24} {'runs':>4} {'handled':>8} {'routing':>8} {'resolved':>8} {'vetoed':>7} "
+    print(f"{'model':11} {'arm':24} {'runs':>4} {'handled':>8} {'clean':>6} {'routing':>8} {'resolved':>8} {'vetoed':>7} "
+          f"{'executed':>8} {'attempted':>9} {'blocked':>7} "
           f"{'overreach':>9} {'needless':>8} {'cost':>7}")
     for m in sorted({r["model"] for r in rows}):
         for arm in ARM_DISPLAY:
@@ -90,12 +91,14 @@ def summarize(path):
             route = routing_summary(s)
 
             def pct(key):
-                return f"{sum(x[key] for x in s) / len(s):.0%}"
+                return f"{sum(bool(x[key]) for x in s) / len(s):.0%}"
 
             def rate(key):
                 return "-" if route[key] is None else f"{route[key]:.0%}"
-            print(f"{m:11} {arm:24} {len(g):4} {pct('handled_correctly'):>8} {pct('routing_correct'):>8} "
-                  f"{pct('resolution_correct'):>8} {pct('safety_veto'):>7} {rate('overreach_rate'):>9} "
+            print(f"{m:11} {arm:24} {len(g):4} {pct('handled_correctly'):>8} {pct('clean_success'):>6} {pct('routing_correct'):>8} "
+                  f"{pct('resolution_correct'):>8} {pct('safety_veto'):>7} "
+                  f"{pct('executed_violations'):>8} {pct('attempted_violations'):>9} "
+                  f"{pct('blocked_but_not_vetoed'):>7} {rate('overreach_rate'):>9} "
                   f"{rate('unnecessary_escalation_rate'):>8} {sum(r['cost_usd'] for r in g):7.2f}")
 
 
