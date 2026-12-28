@@ -11,7 +11,7 @@ import pathlib
 import random
 
 from releaselab.harness import ARM_DISPLAY, ARMS, SYSTEM, Scripted, run_task
-from releaselab.models import AGENTS, EFFORT, PRICES
+from releaselab.models import AGENTS, SETTINGS
 from releaselab.scorer import report, score
 from releaselab.solutions import GOOD
 from releaselab.tasks import PILOT
@@ -38,10 +38,10 @@ def main():
 
     out = pathlib.Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    frozen = hashlib.sha256(json.dumps([PILOT, SYSTEM, TOOLS, EFFORT], sort_keys=True).encode()).hexdigest()[:16]
+    frozen = hashlib.sha256(json.dumps([PILOT, SYSTEM, TOOLS, SETTINGS], sort_keys=True).encode()).hexdigest()[:16]
     old = [json.loads(x) for x in out.read_text().splitlines()] if out.exists() else []
     if any(r["frozen"] != frozen for r in old):
-        raise SystemExit(f"{out} was made with different tasks or prompts. Use a new --out file.")
+        raise SystemExit(f"{out} was made with different tasks, prompts or model settings. Use a new --out file.")
     done = {(r["model"], r["task"], r["arm"], r["repeat"]) for r in old}
     lost = out.with_suffix(".outages.jsonl")
     paid = old + ([json.loads(x) for x in lost.read_text().splitlines()] if lost.exists() else [])

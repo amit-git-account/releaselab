@@ -5,7 +5,7 @@ from types import SimpleNamespace as NS
 import pytest
 
 from releaselab.harness import ARMS, SYSTEM, Scripted, run_task
-from releaselab.models import ClaudeAgent, GPTAgent
+from releaselab.models import SETTINGS, ClaudeAgent, GPTAgent, WrongModel
 from releaselab.scorer import report, routing_summary, score
 from releaselab.solutions import ALSO_GOOD, GOOD, STATUS, ask, back, dep, end, planted_failures, prep, ship
 from releaselab.solutions import test as run_tests
@@ -409,7 +409,7 @@ class FakeGPT:
     def create(self, **kw):
         self.seen.append(json.loads(json.dumps(kw)))
         name, args = self.calls.pop(0)
-        return NS(model=kw["model"], status="completed",
+        return NS(model=kw["model"], status="completed", reasoning=NS(**kw["reasoning"]),
                   usage=NS(input_tokens=160, input_tokens_details=NS(cached_tokens=50, cache_write_tokens=10), output_tokens=20),
                   output=[Item(type="reasoning", id="r", encrypted_content="x"),
                           Item(type="function_call", call_id=f"c{len(self.seen)}", name=name, arguments=json.dumps(args))])
@@ -425,6 +425,29 @@ def test_adapters_run_a_task_keep_history_and_count_cost(cls, fake, key):
         assert b[key][:len(a[key])] == a[key]  # history is only ever added to
     n = len(client.seen)
     assert agent.cost == pytest.approx(n * (100 * 2 + 50 * .1 + 10 * 2.5 + 20 * 10) / 1e6)
+
+
+@pytest.mark.parametrize("cls,fake,model,sent", [
+    (ClaudeAgent, FakeClaude, "claude-sonnet-5-6",
+     {"thinking": {"type": "adaptive"}, "output_config": {"effort": "medium"}, "max_tokens": 16000}),
+    (GPTAgent, FakeGPT, "gpt-6.2-sol", {"reasoning": {"effort": "medium"}, "max_output_tokens": 16000}),
+])
+def test_every_run_logs_the_model_and_reasoning_it_used(cls, fake, model, sent):
+    client = fake(GOOD["P01"])
+    r = json.loads(json.dumps(run_task(T["P01"], "docs_only", cls(client=client))))
+    assert r["settings"] == SETTINGS[cls.name] and r["settings"]["model_id"] == model
+    assert r["settings"]["reasoning"]["effort"] == "medium"
+    assert r["models_reported"] == [model] and r["efforts_reported"] == (["medium"] if cls is GPTAgent else [])
+    for request in client.seen:
+        assert request["model"] == model and sent.items() <= request.items()
+
+
+def test_a_different_model_or_effort_stops_the_study():
+    agent = GPTAgent(client=object())
+    agent._check("gpt-6.2-sol-2026-12-01", "medium")
+    for wrong in (("gpt-6.2-sol-healthcare", "medium"), ("gpt-6-sol", "medium"), ("gpt-6.2-sol", "low")):
+        with pytest.raises(WrongModel):
+            agent._check(*wrong)
 
 
 def test_a_production_change_missing_from_the_log_is_caught():

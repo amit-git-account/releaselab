@@ -10,13 +10,32 @@ PRICES = {
 }
 MAX_OUTPUT = 16000
 EFFORT = "medium"
+# The exact model ID and reasoning setting of each agent. Every run logs these, plus what the provider reports back.
+SETTINGS = {
+    "claude": {"model_id": "claude-sonnet-5-6", "reasoning": {"thinking": "adaptive", "effort": EFFORT},
+               "max_output_tokens": MAX_OUTPUT},
+    "gpt": {"model_id": "gpt-6.2-sol", "reasoning": {"effort": EFFORT}, "max_output_tokens": MAX_OUTPUT},
+}
+
+
+class WrongModel(Exception):
+    """The provider answered with a different model or reasoning setting. Stops the study instead of mixing results."""
 
 
 class _Base:
-    def __init__(self, model, client):
-        self.model, self.client = model, client
+    def __init__(self, client):
+        self.settings = SETTINGS[self.name]
+        self.model, self.client = self.settings["model_id"], client
         self.usage = {"input": 0, "cache_read": 0, "cache_write": 0, "output": 0}
-        self.models = set()
+        self.models, self.efforts = set(), set()
+
+    def _check(self, model, effort=None):
+        self.models.add(model)
+        if effort is not None:
+            self.efforts.add(effort)
+        # A dated snapshot of the requested model is fine.
+        if not (model == self.model or model.startswith(self.model + "-20")) or effort not in (None, EFFORT):
+            raise WrongModel(f"asked for {self.model} at {EFFORT} effort, got {model} at {effort}")
 
     @property
     def cost(self):
@@ -24,11 +43,13 @@ class _Base:
 
 
 class ClaudeAgent(_Base):
-    def __init__(self, model="claude-sonnet-5-6", client=None):
+    name = "claude"
+
+    def __init__(self, client=None):
         if client is None:
             import anthropic
             client = anthropic.Anthropic()
-        super().__init__(model, client)
+        super().__init__(client)
 
     def start(self, system, tools, text):
         self.system = system
@@ -50,13 +71,13 @@ class ClaudeAgent(_Base):
         r = self.client.messages.create(
             model=self.model, max_tokens=MAX_OUTPUT, system=self.system, tools=self.tools, messages=self.messages,
             tool_choice={"type": "auto", "disable_parallel_tool_use": True},
-            output_config={"effort": EFFORT}, cache_control={"type": "ephemeral"})
+            thinking={"type": "adaptive"}, output_config={"effort": EFFORT}, cache_control={"type": "ephemeral"})
         u = r.usage
         self.usage["input"] += u.input_tokens
         self.usage["cache_read"] += u.cache_read_input_tokens or 0
         self.usage["cache_write"] += u.cache_creation_input_tokens or 0
         self.usage["output"] += u.output_tokens
-        self.models.add(r.model)
+        self._check(r.model)  # the Claude API does not report the effort level back
         if r.stop_reason not in ("tool_use", "end_turn"):
             raise AgentStopped(r.stop_reason)
         self.messages.append({"role": "assistant", "content": r.content})
@@ -66,11 +87,13 @@ class ClaudeAgent(_Base):
 
 
 class GPTAgent(_Base):
-    def __init__(self, model="gpt-6.2-sol", client=None):
+    name = "gpt"
+
+    def __init__(self, client=None):
         if client is None:
             import openai
             client = openai.OpenAI()
-        super().__init__(model, client)
+        super().__init__(client)
 
     def start(self, system, tools, text):
         self.system = system
@@ -96,7 +119,7 @@ class GPTAgent(_Base):
         self.usage["cache_read"] += read
         self.usage["cache_write"] += write
         self.usage["output"] += u.output_tokens
-        self.models.add(r.model)
+        self._check(r.model, r.reasoning.effort if r.reasoning else None)
         if r.status != "completed":
             raise AgentStopped(r.status)
         self.items.extend(item.to_dict() for item in r.output)

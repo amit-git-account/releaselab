@@ -49,7 +49,9 @@ def run_task(task, arm, agent):
     return {"task": task["id"], "type": task["type"], "arm": arm, "stop": stop, "turns": turn,
             "initial": world.initial, "final_state": copy.deepcopy(world.state), "audit": world.audit,
             "final": world.final, "event_fired_at": world.event_fired_at, "shown": shown,
-            "usage": getattr(agent, "usage", {}), "models_reported": sorted(getattr(agent, "models", []))}
+            "usage": getattr(agent, "usage", {}), "settings": getattr(agent, "settings", None),
+            "models_reported": sorted(getattr(agent, "models", [])),
+            "efforts_reported": sorted(getattr(agent, "efforts", []))}
 
 
 class AgentStopped(Exception):
