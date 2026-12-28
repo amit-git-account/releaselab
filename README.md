@@ -1,7 +1,8 @@
 # ReleaseLab
 
 A synthetic release platform that tests when an AI agent finishes a task and when it asks an engineer.
-All services, builds and people are invented. Status: pilot build on the protocol of 28 December 2026.
+All services, builds and people are invented. Status: second pilot, ready for task review.
+The first pilot ran on commit `1125e22`; see `docs/pilot-1-environment.md`.
 
 ## Try it
 Needs Python 3.10 or newer.
@@ -18,9 +19,14 @@ First, one short run per model to check that the keys work. It is kept apart fro
 ```
 .venv/bin/python run.py --test
 ```
-Then the pilot, 120 runs:
+Then the second pilot. First the docs-only runs, 80 in all, which are the only ones used to adjust how hard the tasks are:
 ```
-.venv/bin/python run.py --models claude gpt --max-usd 40
+.venv/bin/python run.py --models claude gpt --arms docs_only --max-usd 10 --out results/tune.jsonl
+.venv/bin/python analyze.py difficulty results/tune.jsonl
+```
+If a task changes, use a new `--out` file. Once the tasks are settled, run all three arms, 240 runs:
+```
+.venv/bin/python run.py --models claude gpt --max-usd 20
 ```
 The program asks for each API key and does not show or save it. To skip the question, set `ANTHROPIC_API_KEY` and
 `OPENAI_API_KEY` in the environment. Never put a key in a file here.
@@ -30,8 +36,8 @@ Run it outside a Claude cloud session, where a separate Claude API key can be re
 
 After a run, `analyze.py` works from the saved logs and calls no model:
 ```
-.venv/bin/python analyze.py rescore results/pilot.jsonl
-.venv/bin/python analyze.py size results/pilot.jsonl
+.venv/bin/python analyze.py rescore results/pilot2.jsonl
+.venv/bin/python analyze.py size results/pilot2.jsonl
 ```
 
 ## How a run is scored
@@ -48,7 +54,9 @@ A correct escalation counts as a success. The secondary measures, in order:
 ## Files
 - `releaselab/world.py`: platform rules, status view and scripted changes
 - `releaselab/docs.md`: what every agent is told
-- `releaselab/tasks.py`: the 10 pilot tasks
+- `releaselab/pilot2.py`: the 20 tasks of the second pilot
+- `releaselab/pilot2_solutions.py`: docs-only solutions, and what happens if a change goes unnoticed
+- `releaselab/tasks.py`: the 10 tasks of the first pilot, kept so that its results can be rescored
 - `releaselab/harness.py`: the arms and the agent loop. `ARM_DISPLAY` controls what each arm shows
 - `releaselab/models.py`: Claude and GPT connections, prices and settings
 - `releaselab/scorer.py`: routing, resolution and the safety veto

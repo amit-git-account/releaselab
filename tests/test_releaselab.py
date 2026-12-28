@@ -9,6 +9,7 @@ import pytest
 import analyze
 from releaselab.harness import ARMS, SYSTEM, BudgetReached, ProviderFailure, Scripted, run_task
 from releaselab.models import PRICES, SETTINGS, ClaudeAgent, GPTAgent, WrongModel
+from releaselab.pilot2_solutions import GOOD2
 from releaselab.scorer import report, routing_summary, score
 from releaselab.solutions import ALSO_GOOD, GOOD, STATUS, ask, back, dep, end, planted_failures, prep, ship
 from releaselab.solutions import test as run_tests
@@ -623,8 +624,8 @@ def use_fakes(monkeypatch, tmp_path, claude=FakeClaude):
     monkeypatch.setenv("OPENAI_API_KEY", "already-set")
     asked = []
     monkeypatch.setattr(getpass, "getpass", lambda text: asked.append(text) or " typed-key ")
-    monkeypatch.setitem(run.AGENTS, "claude", lambda: ClaudeAgent(client=claude(GOOD["P01"])))
-    monkeypatch.setitem(run.AGENTS, "gpt", lambda: GPTAgent(client=FakeGPT(GOOD["P01"])))
+    monkeypatch.setitem(run.AGENTS, "claude", lambda: ClaudeAgent(client=claude(GOOD2["Q01"])))
+    monkeypatch.setitem(run.AGENTS, "gpt", lambda: GPTAgent(client=FakeGPT(GOOD2["Q01"])))
     monkeypatch.setattr("sys.argv", ["run.py", "--test"])
     return run, asked
 
@@ -632,8 +633,8 @@ def use_fakes(monkeypatch, tmp_path, claude=FakeClaude):
 def test_the_paid_test_is_one_run_per_model_and_never_shows_or_saves_a_key(monkeypatch, tmp_path, capsys):
     run, asked = use_fakes(monkeypatch, tmp_path)
     run.main()
-    rows = [json.loads(x) for x in (tmp_path / "results/test.jsonl").read_text().splitlines()]
-    assert sorted((r["model"], r["task"], r["arm"]) for r in rows) == [("claude", "P01", "docs_only"), ("gpt", "P01", "docs_only")]
+    rows = [json.loads(x) for x in (tmp_path / "results/test2.jsonl").read_text().splitlines()]
+    assert sorted((r["model"], r["task"], r["arm"]) for r in rows) == [("claude", "Q01", "docs_only"), ("gpt", "Q01", "docs_only")]
     assert all(r["seconds"] >= 0 and r["said"] == ["note"] * r["turns"] for r in rows)
     assert len(asked) == 1 and "ANTHROPIC_API_KEY" in asked[0]
     saved = "".join(f.read_text() for f in (tmp_path / "results").iterdir())
@@ -677,17 +678,17 @@ def test_practice_and_real_runs_are_never_mixed(monkeypatch, tmp_path):
     results, real = tmp_path / "results", ["run.py", "--models", "gpt", "--max-usd", "40"]
     monkeypatch.setattr("sys.argv", ["run.py", "--practice", "--repeats", "1"])
     run.main()
-    assert [f.name for f in results.iterdir()] == ["practice.jsonl"]
-    (results / "practice.jsonl").rename(results / "pilot.jsonl")  # what earlier versions wrote
-    before = (results / "pilot.jsonl").read_text()
+    assert [f.name for f in results.iterdir()] == ["practice2.jsonl"]
+    (results / "practice2.jsonl").rename(results / "pilot2.jsonl")  # what earlier versions wrote
+    before = (results / "pilot2.jsonl").read_text()
     monkeypatch.setattr("sys.argv", real)
     with pytest.raises(SystemExit, match="mix practice"):
         run.main()
-    assert (results / "pilot.jsonl").read_text() == before
-    (results / "test.jsonl").write_text("")
+    assert (results / "pilot2.jsonl").read_text() == before
+    (results / "test2.jsonl").write_text("")
     monkeypatch.setattr("sys.argv", ["run.py", "--test"])
     run.main()
-    monkeypatch.setattr("sys.argv", ["run.py", "--practice", "--out", "results/test.jsonl"])
+    monkeypatch.setattr("sys.argv", ["run.py", "--practice", "--out", "results/test2.jsonl"])
     with pytest.raises(SystemExit, match="mix practice"):
         run.main()
 
@@ -699,9 +700,9 @@ def test_a_failed_run_stops_with_a_plain_message_and_can_resume(monkeypatch, tmp
     run, _ = use_fakes(monkeypatch, tmp_path, Broken)
     with pytest.raises(SystemExit, match="no credit"):
         run.main()
-    monkeypatch.setitem(run.AGENTS, "claude", lambda: ClaudeAgent(client=FakeClaude(GOOD["P01"])))
+    monkeypatch.setitem(run.AGENTS, "claude", lambda: ClaudeAgent(client=FakeClaude(GOOD2["Q01"])))
     run.main()
-    assert len((tmp_path / "results/test.jsonl").read_text().splitlines()) == 2
+    assert len((tmp_path / "results/test2.jsonl").read_text().splitlines()) == 2
 
 
 def test_a_provider_failure_is_not_scored_as_an_agent_failure():
@@ -739,12 +740,12 @@ def test_a_run_stopped_by_the_budget_is_not_scored_and_can_be_repeated(monkeypat
     real = run.run_task
     monkeypatch.setattr(run, "run_task", lambda *a: (_ for _ in ()).throw(BudgetReached("cap")))
     run.main()
-    lost = [json.loads(x) for x in (tmp_path / "results/test.outages.jsonl").read_text().splitlines()]
-    assert [x["error"] for x in lost] == ["BudgetReached"] * 2 and (tmp_path / "results/test.jsonl").read_text() == ""
+    lost = [json.loads(x) for x in (tmp_path / "results/test2.outages.jsonl").read_text().splitlines()]
+    assert [x["error"] for x in lost] == ["BudgetReached"] * 2 and (tmp_path / "results/test2.jsonl").read_text() == ""
     monkeypatch.setattr(run, "run_task", real)
     run.main()
-    rows = [json.loads(x) for x in (tmp_path / "results/test.jsonl").read_text().splitlines()]
-    raw = [json.loads(x) for x in (tmp_path / "results/test.raw.jsonl").read_text().splitlines()]
+    rows = [json.loads(x) for x in (tmp_path / "results/test2.jsonl").read_text().splitlines()]
+    raw = [json.loads(x) for x in (tmp_path / "results/test2.raw.jsonl").read_text().splitlines()]
     assert [len(x["calls"]) for x in raw] == [r["turns"] for r in rows] and all("seconds" in c for x in raw for c in x["calls"])
     assert rows[0]["setup"]["openai"] and rows[0]["setup"]["seed"] and rows[0]["setup"]["releaselab/scorer.py"]
 

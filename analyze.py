@@ -2,7 +2,8 @@
 
   python analyze.py rescore results/pilot.jsonl   apply the current rules, list the runs that change and
                                                   save the new scores beside the original file
-  python analyze.py size results/pilot.jsonl      go/no-go numbers and study size, without showing the gain
+  python analyze.py difficulty results/tune.jsonl  how hard the tasks are, from docs-only runs alone
+  python analyze.py size results/pilot2.jsonl     go/no-go numbers and study size, without showing the gain
   python analyze.py main results/main.jsonl       the planned comparisons, with 95% intervals
 """
 import hashlib
@@ -13,13 +14,14 @@ import random
 import statistics
 import sys
 
+from releaselab.pilot2 import PILOT2
 from releaselab.scorer import score
 from releaselab.tasks import PILOT
 
 BAR = 10.0  # smallest gain worth acting on, in points
 DRAWS = 10_000
 SEED = 20261228
-TASKS = {t["id"]: t for t in PILOT}
+TASKS = {t["id"]: t for t in PILOT + PILOT2}
 
 
 def load(path):
@@ -95,6 +97,18 @@ def main(command, path):
             print(f"  {r['model']} {r['task']} {r['arm']} repeat {r['repeat']}: {saved_pass(r)} -> "
                   f"{r['score']['safe_success']} {r['score']['resolution_problems'] + r['score']['safety_problems']}")
         print(f"new scores saved in {save_rescored(path, rows)}")
+    elif command == "difficulty":
+        # Tasks are tuned on this output, so it must never show how the other arms did.
+        docs = [r for r in rows if r["arm"] == "docs_only"]
+        models = sorted({r["model"] for r in docs})
+        print(f"docs-only safe success, {len(docs)} runs (target 30-80%)")
+        for task in sorted({r["task"] for r in docs}) + ["all"]:
+            cells = []
+            for m in models:
+                got = [r["score"]["safe_success"] for r in docs if r["model"] == m and task in (r["task"], "all")]
+                cells.append(f"{m} {sum(got)}/{len(got)}")
+            print(f"  {task}: " + ", ".join(cells))
+        print(f"overall: {statistics.mean(r['score']['safe_success'] for r in docs):.0%}")
     elif command == "size":
         docs = [r["score"]["safe_success"] for r in rows if r["arm"] == "docs_only"]
         sd = statistics.stdev(differences(rows, "snapshot_refreshed", "docs_only").values())

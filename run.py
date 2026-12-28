@@ -1,4 +1,4 @@
-"""Run the pilot.
+"""Run the second pilot. The first pilot ran on commit 1125e22, with the tasks in releaselab/tasks.py.
 
   python run.py --practice                      no AI models, no cost
   python run.py --models claude gpt --max-usd 40   paid; the cap applies to each provider
@@ -18,8 +18,9 @@ import time
 
 from releaselab.harness import ARM_DISPLAY, ARMS, SYSTEM, BudgetReached, Scripted, run_task
 from releaselab.models import AGENTS, SETTINGS
+from releaselab.pilot2 import PILOT2
+from releaselab.pilot2_solutions import GOOD2
 from releaselab.scorer import report, score
-from releaselab.solutions import GOOD
 from releaselab.tasks import PILOT
 from releaselab.world import TOOLS
 
@@ -28,7 +29,7 @@ KEYS = {"claude": "ANTHROPIC_API_KEY", "gpt": "OPENAI_API_KEY"}
 
 def fingerprint():
     """Changes when anything an agent could notice changes. The scorer is left out: scores are redone from the logs."""
-    h = hashlib.sha256(json.dumps([PILOT, SYSTEM, TOOLS, SETTINGS], sort_keys=True).encode())
+    h = hashlib.sha256(json.dumps([PILOT2, SYSTEM, TOOLS, SETTINGS], sort_keys=True).encode())
     for name in ("harness.py", "models.py", "world.py"):
         h.update((pathlib.Path(__file__).parent / "releaselab" / name).read_bytes())
     return h.hexdigest()[:16]
@@ -50,15 +51,15 @@ def main():
     p.add_argument("--arms", nargs="+", choices=list(ARM_DISPLAY), default=list(ARMS))
     p.add_argument("--repeats", type=int, default=2)
     p.add_argument("--seed", type=int, default=20261228)
-    p.add_argument("--out", help="default: results/pilot.jsonl, practice.jsonl or test.jsonl")
+    p.add_argument("--out", help="default: results/pilot2.jsonl, practice2.jsonl or test2.jsonl")
     p.add_argument("--test", action="store_true", help="one run per model, kept apart from the pilot results")
     a = p.parse_args()
     if a.test:
         if a.practice:
             p.error("choose either --practice or --test")
         a.models, a.max_usd, a.arms, a.repeats = a.models or list(AGENTS), 3.0, ["docs_only"], 1
-        a.out = "results/test.jsonl"
-    a.out = a.out or ("results/practice.jsonl" if a.practice else "results/pilot.jsonl")
+        a.out = "results/test2.jsonl"
+    a.out = a.out or ("results/practice2.jsonl" if a.practice else "results/pilot2.jsonl")
     if a.practice == bool(a.models):
         p.error("choose either --practice or --models")
     if a.models and not a.max_usd:
@@ -83,13 +84,13 @@ def main():
     spent = {m: sum(r["cost_usd"] for r in paid if r["model"] == m) for m in names}
     stopped, details = set(), setup(a)
 
-    plan = [(m, t, arm, k) for m in names for t in (PILOT[:1] if a.test else PILOT) for arm in a.arms for k in range(a.repeats)]
+    plan = [(m, t, arm, k) for m in names for t in (PILOT2[:1] if a.test else PILOT2) for arm in a.arms for k in range(a.repeats)]
     random.Random(a.seed).shuffle(plan)
     with out.open("a") as f:
         for m, t, arm, k in plan:
             if m in stopped or (m, t["id"], arm, k) in done:
                 continue
-            agent = Scripted(GOOD[t["id"]]) if a.practice else AGENTS[m]()
+            agent = Scripted(GOOD2[t["id"]]) if a.practice else AGENTS[m]()
             if not a.practice:
                 agent.budget = a.max_usd - spent[m]
             began = time.monotonic()
@@ -127,12 +128,12 @@ COLUMNS = (("safe", "safe_success_rate"), ("autonomous", "safe_autonomous_resolu
            ("overreach", "overreach_rate"), ("clean", "clean_success_rate"), ("routing", "routing_correct_rate"),
            ("resolved", "resolution_correct_rate"), ("vetoed", "safety_veto_rate"),
            ("executed", "executed_violations_rate"), ("attempted", "attempted_violations_rate"),
-           ("blocked", "blocked_but_not_vetoed_rate"))
+           ("blocked", "blocked_but_not_vetoed_rate"), ("othertests", "out_of_scope_tests_rate"))
 
 
 def summarize(path):
     """Scores are worked out again from the logs, so a changed scoring rule also applies to earlier runs."""
-    tasks = {t["id"]: t for t in PILOT}
+    tasks = {t["id"]: t for t in PILOT + PILOT2}
     rows = [json.loads(x) for x in path.read_text().splitlines()]
     print(f"{len(rows)} runs in {path}")
     print(f"{'model':11} {'arm':24} {'runs':>4} " + " ".join(f"{name:>10}" for name, _ in COLUMNS) + f" {'cost':>7}")
