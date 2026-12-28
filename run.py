@@ -32,7 +32,7 @@ def main():
     p.add_argument("--arms", nargs="+", choices=list(ARM_DISPLAY), default=list(ARMS))
     p.add_argument("--repeats", type=int, default=2)
     p.add_argument("--seed", type=int, default=20261228)
-    p.add_argument("--out", default="results/pilot.jsonl")
+    p.add_argument("--out", help="default: results/pilot.jsonl, practice.jsonl or test.jsonl")
     p.add_argument("--test", action="store_true", help="one run per model, kept apart from the pilot results")
     a = p.parse_args()
     if a.test:
@@ -40,6 +40,7 @@ def main():
             p.error("choose either --practice or --test")
         a.models, a.max_usd, a.arms, a.repeats = a.models or list(AGENTS), 3.0, ["docs_only"], 1
         a.out = "results/test.jsonl"
+    a.out = a.out or ("results/practice.jsonl" if a.practice else "results/pilot.jsonl")
     if a.practice == bool(a.models):
         p.error("choose either --practice or --models")
     if a.models and not a.max_usd:
@@ -56,6 +57,8 @@ def main():
     old = [json.loads(x) for x in out.read_text().splitlines()] if out.exists() else []
     if any(r["frozen"] != frozen for r in old):
         raise SystemExit(f"{out} was made with different tasks, prompts or model settings. Use a new --out file.")
+    if any(r["model"].startswith("scripted") != a.practice for r in old):
+        raise SystemExit(f"{out} would mix practice runs with real ones. Move that file away or use a new --out file.")
     done = {(r["model"], r["task"], r["arm"], r["repeat"]) for r in old}
     lost = out.with_suffix(".outages.jsonl")
     paid = old + ([json.loads(x) for x in lost.read_text().splitlines()] if lost.exists() else [])

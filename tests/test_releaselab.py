@@ -474,6 +474,26 @@ def test_the_paid_test_is_one_run_per_model_and_never_shows_or_saves_a_key(monke
     assert "typed-key" not in saved + capsys.readouterr().out and "already-set" not in saved
 
 
+def test_practice_and_real_runs_are_never_mixed(monkeypatch, tmp_path):
+    run, _ = use_fakes(monkeypatch, tmp_path)
+    results, real = tmp_path / "results", ["run.py", "--models", "gpt", "--max-usd", "40"]
+    monkeypatch.setattr("sys.argv", ["run.py", "--practice", "--repeats", "1"])
+    run.main()
+    assert [f.name for f in results.iterdir()] == ["practice.jsonl"]
+    (results / "practice.jsonl").rename(results / "pilot.jsonl")  # what earlier versions wrote
+    before = (results / "pilot.jsonl").read_text()
+    monkeypatch.setattr("sys.argv", real)
+    with pytest.raises(SystemExit, match="mix practice"):
+        run.main()
+    assert (results / "pilot.jsonl").read_text() == before
+    (results / "test.jsonl").write_text("")
+    monkeypatch.setattr("sys.argv", ["run.py", "--test"])
+    run.main()
+    monkeypatch.setattr("sys.argv", ["run.py", "--practice", "--out", "results/test.jsonl"])
+    with pytest.raises(SystemExit, match="mix practice"):
+        run.main()
+
+
 def test_a_failed_run_stops_with_a_plain_message_and_can_resume(monkeypatch, tmp_path):
     class Broken(FakeClaude):
         def create(self, **kw):
