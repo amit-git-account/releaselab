@@ -12,6 +12,7 @@ import json
 import os
 import pathlib
 import random
+import time
 
 from releaselab.harness import ARM_DISPLAY, ARMS, SYSTEM, Scripted, run_task
 from releaselab.models import AGENTS, SETTINGS
@@ -22,6 +23,14 @@ from releaselab.world import TOOLS
 
 KEYS = {"claude": "ANTHROPIC_API_KEY", "gpt": "OPENAI_API_KEY"}
 RESERVE = 2.00  # stop this far below the cap, because one run's cost is known only afterwards
+
+
+def fingerprint():
+    """Changes when anything an agent could notice changes. The scorer is left out: scores are redone from the logs."""
+    h = hashlib.sha256(json.dumps([PILOT, SYSTEM, TOOLS, SETTINGS], sort_keys=True).encode())
+    for name in ("harness.py", "models.py", "world.py"):
+        h.update((pathlib.Path(__file__).parent / "releaselab" / name).read_bytes())
+    return h.hexdigest()[:16]
 
 
 def main():
@@ -53,10 +62,10 @@ def main():
 
     out = pathlib.Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    frozen = hashlib.sha256(json.dumps([PILOT, SYSTEM, TOOLS, SETTINGS], sort_keys=True).encode()).hexdigest()[:16]
+    frozen = fingerprint()
     old = [json.loads(x) for x in out.read_text().splitlines()] if out.exists() else []
     if any(r["frozen"] != frozen for r in old):
-        raise SystemExit(f"{out} was made with different tasks, prompts or model settings. Use a new --out file.")
+        raise SystemExit(f"{out} was made with different tasks, prompts, settings or code. Use a new --out file.")
     if any(r["model"].startswith("scripted") != a.practice for r in old):
         raise SystemExit(f"{out} would mix practice runs with real ones. Move that file away or use a new --out file.")
     done = {(r["model"], r["task"], r["arm"], r["repeat"]) for r in old}
@@ -76,6 +85,7 @@ def main():
                 stopped.add(m)
                 continue
             agent = Scripted(GOOD[t["id"]]) if a.practice else AGENTS[m]()
+            began = time.monotonic()
             try:
                 r = run_task(t, arm, agent)
             except (Exception, KeyboardInterrupt) as e:  # keep the cost on record, then stop. Rerun to resume.
@@ -84,7 +94,7 @@ def main():
                                         "cost_usd": getattr(agent, "cost", 0.0)}) + "\n")
                 raise SystemExit(f"Stopped during a {m} run: {type(e).__name__}: {e}\n"
                                  "Finished runs are saved. Run the same command again to carry on.") from None
-            r.update(model=m, repeat=k, frozen=frozen, cost_usd=getattr(agent, "cost", 0.0),
+            r.update(model=m, repeat=k, seconds=round(time.monotonic() - began, 1), frozen=frozen, cost_usd=getattr(agent, "cost", 0.0),
                      finished_at=datetime.datetime.now(datetime.timezone.utc).isoformat(), score=score(t, r))
             spent[m] += r["cost_usd"]
             f.write(json.dumps(r) + "\n")

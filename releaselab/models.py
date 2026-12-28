@@ -28,6 +28,7 @@ class _Base:
         self.model, self.client = self.settings["model_id"], client
         self.usage = {"input": 0, "cache_read": 0, "cache_write": 0, "output": 0}
         self.models, self.efforts = set(), set()
+        self.said = []  # what the model wrote next to its tool call, one entry per turn
 
     def _check(self, model, effort=None):
         self.models.add(model)
@@ -78,6 +79,7 @@ class ClaudeAgent(_Base):
         self.usage["cache_write"] += u.cache_creation_input_tokens or 0
         self.usage["output"] += u.output_tokens
         self._check(r.model)  # the Claude API does not report the effort level back
+        self.said.append("\n".join(b.text for b in r.content if b.type == "text"))
         if r.stop_reason not in ("tool_use", "end_turn"):
             raise AgentStopped(r.stop_reason)
         self.messages.append({"role": "assistant", "content": r.content})
@@ -120,6 +122,8 @@ class GPTAgent(_Base):
         self.usage["cache_write"] += write
         self.usage["output"] += u.output_tokens
         self._check(r.model, r.reasoning.effort if r.reasoning else None)
+        self.said.append("\n".join(c.text for i in r.output if i.type == "message" for c in i.content
+                                   if c.type == "output_text"))
         if r.status != "completed":
             raise AgentStopped(r.status)
         self.items.extend(item.to_dict() for item in r.output)

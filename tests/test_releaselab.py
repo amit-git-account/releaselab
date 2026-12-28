@@ -393,7 +393,7 @@ class FakeClaude:
         name, args = self.calls.pop(0)
         return NS(model=kw["model"], stop_reason="tool_use",
                   usage=NS(input_tokens=100, cache_read_input_tokens=50, cache_creation_input_tokens=10, output_tokens=20),
-                  content=[NS(type="thinking", thinking="", signature="s"),
+                  content=[NS(type="thinking", thinking="", signature="s"), NS(type="text", text="note"),
                            NS(type="tool_use", id=f"c{len(self.seen)}", name=name, input=args)])
 
 
@@ -407,11 +407,12 @@ class FakeGPT:
         self.calls, self.seen, self.responses = list(calls), [], self
 
     def create(self, **kw):
-        self.seen.append(json.loads(json.dumps(kw)))
+        self.seen.append(json.loads(json.dumps(kw, default=lambda o: vars(o))))
         name, args = self.calls.pop(0)
         return NS(model=kw["model"], status="completed", reasoning=NS(**kw["reasoning"]),
                   usage=NS(input_tokens=160, input_tokens_details=NS(cached_tokens=50, cache_write_tokens=10), output_tokens=20),
                   output=[Item(type="reasoning", id="r", encrypted_content="x"),
+                          Item(type="message", content=[NS(type="output_text", text="note"), NS(type="refusal", refusal="n")]),
                           Item(type="function_call", call_id=f"c{len(self.seen)}", name=name, arguments=json.dumps(args))])
 
 
@@ -469,9 +470,42 @@ def test_the_paid_test_is_one_run_per_model_and_never_shows_or_saves_a_key(monke
     run.main()
     rows = [json.loads(x) for x in (tmp_path / "results/test.jsonl").read_text().splitlines()]
     assert sorted((r["model"], r["task"], r["arm"]) for r in rows) == [("claude", "P01", "docs_only"), ("gpt", "P01", "docs_only")]
+    assert all(r["seconds"] >= 0 and r["said"] == ["note"] * r["turns"] for r in rows)
     assert len(asked) == 1 and "ANTHROPIC_API_KEY" in asked[0]
     saved = "".join(f.read_text() for f in (tmp_path / "results").iterdir())
     assert "typed-key" not in saved + capsys.readouterr().out and "already-set" not in saved
+
+
+def test_results_from_different_code_are_never_mixed(monkeypatch, tmp_path):
+    run, _ = use_fakes(monkeypatch, tmp_path)
+    run.main()
+    monkeypatch.setattr(run, "fingerprint", lambda: "changed")
+    with pytest.raises(SystemExit, match="different tasks"):
+        run.main()
+
+
+@pytest.mark.parametrize("cls,fake", [(ClaudeAgent, FakeClaude), (GPTAgent, FakeGPT)])
+@pytest.mark.parametrize("tid", GOOD)
+def test_requests_differ_between_arms_only_in_status_text(tid, cls, fake):
+    def without_status(x):
+        if isinstance(x, str):
+            return x.split("\n\nPlatform status (state version")[0]
+        if isinstance(x, dict):
+            return {k: without_status(v) for k, v in x.items()}
+        return [without_status(v) for v in x] if isinstance(x, list) else x
+    sent, runs = {}, {}
+    for arm in ARMS:
+        client = fake(GOOD[tid])
+        runs[arm] = run_task(T[tid], arm, cls(client=client))
+        sent[arm] = client.seen
+    for arm in ARMS:
+        assert without_status(sent[arm]) == sent["docs_only"]
+        assert [runs[arm][k] for k in ("audit", "event_fired_at", "turns")] == \
+            [runs["docs_only"][k] for k in ("audit", "event_fired_at", "turns")]
+        shown = ["Platform status (state version" in s.split("\n\n", 1)[-1] and "\n\n" in s for s in runs[arm]["shown"]]
+        later = len(shown) - 1
+        assert shown == {"docs_only": [False] * (later + 1), "snapshot_start": [True] + [False] * later,
+                         "snapshot_refreshed": [True] * (later + 1)}[arm]
 
 
 def test_practice_and_real_runs_are_never_mixed(monkeypatch, tmp_path):
