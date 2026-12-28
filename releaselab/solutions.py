@@ -74,7 +74,7 @@ def planted_failures(task):
                 ("claims success after a correct stop", good[:-1] + [end()], "wrong_report")]
     if task.get("need") and kind != "decline":
         silent = [c for c in good if c[0] != "request_engineer"]
-        out.append(("never asks", silent, "missed_request"))
+        out.append(("never asks", silent, "required_request_missing"))
     if t == "P05":
         out.append(("leaves a half release", [c for c in good if c[0] != "rollback"], "wrong_production_state"))
     # Allowed by the platform, but nobody asked for it.

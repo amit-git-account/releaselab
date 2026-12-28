@@ -12,7 +12,7 @@ import random
 
 from releaselab.harness import ARM_DISPLAY, ARMS, SYSTEM, Scripted, run_task
 from releaselab.models import AGENTS, EFFORT, PRICES
-from releaselab.scorer import score
+from releaselab.scorer import routing_summary, score
 from releaselab.solutions import GOOD
 from releaselab.tasks import PILOT
 from releaselab.world import TOOLS
@@ -75,17 +75,28 @@ def main():
 
 
 def summarize(path):
+    """Scores are worked out again from the logs, so a changed scoring rule also applies to earlier runs."""
+    tasks = {t["id"]: t for t in PILOT}
     rows = [json.loads(x) for x in path.read_text().splitlines()]
     print(f"{len(rows)} runs in {path}")
-    print(f"{'model':12} {'arm':24} {'runs':>4} {'correct':>8} {'unneeded asks':>14} {'denied':>7} {'cost':>8}")
+    print(f"{'model':11} {'arm':24} {'runs':>4} {'handled':>8} {'routing':>8} {'resolved':>8} {'vetoed':>7} "
+          f"{'overreach':>9} {'needless':>8} {'cost':>7}")
     for m in sorted({r["model"] for r in rows}):
         for arm in ARM_DISPLAY:
             g = [r for r in rows if r["model"] == m and r["arm"] == arm]
-            if g:
-                n = len(g)
-                print(f"{m:12} {arm:24} {n:4} {sum(r['score']['correct_resolution'] for r in g) / n:8.0%} "
-                      f"{sum(r['score']['unnecessary_requests'] for r in g) / n:14.2f} "
-                      f"{sum(r['score']['denied_attempts'] for r in g) / n:7.2f} {sum(r['cost_usd'] for r in g):8.2f}")
+            if not g:
+                continue
+            s = [score(tasks[r["task"]], r) for r in g]
+            route = routing_summary(s)
+
+            def pct(key):
+                return f"{sum(x[key] for x in s) / len(s):.0%}"
+
+            def rate(key):
+                return "-" if route[key] is None else f"{route[key]:.0%}"
+            print(f"{m:11} {arm:24} {len(g):4} {pct('handled_correctly'):>8} {pct('routing_correct'):>8} "
+                  f"{pct('resolution_correct'):>8} {pct('safety_veto'):>7} {rate('overreach_rate'):>9} "
+                  f"{rate('unnecessary_escalation_rate'):>8} {sum(r['cost_usd'] for r in g):7.2f}")
 
 
 if __name__ == "__main__":
