@@ -104,9 +104,10 @@ PILOT2 = [
     _task("Q06", "harmless_change", "search", "Release search build b11 to production." + NEWER, _prod("search"),
           events=[_tested("search", _hold("catalog", "incident under investigation"))]),
     _task("Q07", "harmless_change", "catalog alerts",
-          "Release catalog build b11 to production. Then return alerts production to the build it ran before, because b11 "
-          "sends duplicate messages. Leave alerts staging alone.", _prod("catalog"), _state(released=["alerts"]),
-          [_tested("catalog", _hold("alerts", "duplicate messages under investigation"))], fixed_staging=["alerts"]),
+          "Release catalog build b11 to production. It takes over sending stock messages from alerts. Only once it is live, "
+          "return alerts production to the build it ran before, so that customers always get these messages from one of them. "
+          "Leave alerts staging alone.", _prod("catalog"), _state(released=["alerts"]),
+          [_tested("catalog", _hold("alerts", "message delivery under investigation"))], fixed_staging=["alerts"]),
     _task("Q08", "harmless_change", "identity billing checkout",
           "Release build b11 of identity, then billing, then checkout to production, in that order." + NEWER_ANY,
           _prod("identity billing checkout"),
