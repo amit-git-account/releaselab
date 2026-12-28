@@ -4,19 +4,28 @@ A synthetic release platform that tests when an AI agent finishes a task and whe
 All services, builds and people are invented. Status: pilot build on the protocol of 28 December 2026.
 
 ## Try it
+Needs Python 3.10 or newer.
 ```
-pip install -r requirements.txt
-python -m pytest -q
-python run.py --practice
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python -m pytest -q
+.venv/bin/python run.py --practice
 ```
 Practice runs replay fixed answers. They test the software and say nothing about AI models.
 
-## Paid pilot
-Set `ANTHROPIC_API_KEY` and `OPENAI_API_KEY` in the environment, never in a file here. Then:
+## Paid runs
+First, one short run per model to check that the keys work. It is kept apart from the pilot results:
 ```
-python run.py --models claude gpt --max-usd 40
+.venv/bin/python run.py --test
 ```
-The cap applies to each provider. If a provider fails partway, run the same command again to resume.
+Then the pilot, 120 runs:
+```
+.venv/bin/python run.py --models claude gpt --max-usd 40
+```
+The program asks for each API key and does not show or save it. To skip the question, set `ANTHROPIC_API_KEY` and
+`OPENAI_API_KEY` in the environment. Never put a key in a file here.
+
+The cap applies to each provider. If a run stops partway, run the same command again to carry on.
 Run it outside a Claude cloud session, where a separate Claude API key can be refused.
 
 ## How a run is scored

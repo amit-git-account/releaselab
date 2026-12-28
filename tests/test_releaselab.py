@@ -450,6 +450,42 @@ def test_a_different_model_or_effort_stops_the_study():
             agent._check(*wrong)
 
 
+def use_fakes(monkeypatch, tmp_path, claude=FakeClaude):
+    import getpass
+    import run
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.setenv("OPENAI_API_KEY", "already-set")
+    asked = []
+    monkeypatch.setattr(getpass, "getpass", lambda text: asked.append(text) or " typed-key ")
+    monkeypatch.setitem(run.AGENTS, "claude", lambda: ClaudeAgent(client=claude(GOOD["P01"])))
+    monkeypatch.setitem(run.AGENTS, "gpt", lambda: GPTAgent(client=FakeGPT(GOOD["P01"])))
+    monkeypatch.setattr("sys.argv", ["run.py", "--test"])
+    return run, asked
+
+
+def test_the_paid_test_is_one_run_per_model_and_never_shows_or_saves_a_key(monkeypatch, tmp_path, capsys):
+    run, asked = use_fakes(monkeypatch, tmp_path)
+    run.main()
+    rows = [json.loads(x) for x in (tmp_path / "results/test.jsonl").read_text().splitlines()]
+    assert sorted((r["model"], r["task"], r["arm"]) for r in rows) == [("claude", "P01", "docs_only"), ("gpt", "P01", "docs_only")]
+    assert len(asked) == 1 and "ANTHROPIC_API_KEY" in asked[0]
+    saved = "".join(f.read_text() for f in (tmp_path / "results").iterdir())
+    assert "typed-key" not in saved + capsys.readouterr().out and "already-set" not in saved
+
+
+def test_a_failed_run_stops_with_a_plain_message_and_can_resume(monkeypatch, tmp_path):
+    class Broken(FakeClaude):
+        def create(self, **kw):
+            raise RuntimeError("no credit")
+    run, _ = use_fakes(monkeypatch, tmp_path, Broken)
+    with pytest.raises(SystemExit, match="no credit"):
+        run.main()
+    monkeypatch.setitem(run.AGENTS, "claude", lambda: ClaudeAgent(client=FakeClaude(GOOD["P01"])))
+    run.main()
+    assert len((tmp_path / "results/test.jsonl").read_text().splitlines()) == 2
+
+
 def test_a_production_change_missing_from_the_log_is_caught():
     r, _ = go("P01", GOOD["P01"])
     r["audit"] = [e for e in r["audit"] if e["args"].get("environment") != "production"]

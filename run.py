@@ -2,11 +2,14 @@
 
   python run.py --practice                      no AI models, no cost
   python run.py --models claude gpt --max-usd 40   paid; the cap applies to each provider
+  python run.py --test                          paid; one short run per model, to check the keys work
 """
 import argparse
 import datetime
+import getpass
 import hashlib
 import json
+import os
 import pathlib
 import random
 
@@ -17,6 +20,7 @@ from releaselab.solutions import GOOD
 from releaselab.tasks import PILOT
 from releaselab.world import TOOLS
 
+KEYS = {"claude": "ANTHROPIC_API_KEY", "gpt": "OPENAI_API_KEY"}
 RESERVE = 2.00  # stop this far below the cap, because one run's cost is known only afterwards
 
 
@@ -29,12 +33,22 @@ def main():
     p.add_argument("--repeats", type=int, default=2)
     p.add_argument("--seed", type=int, default=20261228)
     p.add_argument("--out", default="results/pilot.jsonl")
+    p.add_argument("--test", action="store_true", help="one run per model, kept apart from the pilot results")
     a = p.parse_args()
+    if a.test:
+        if a.practice:
+            p.error("choose either --practice or --test")
+        a.models, a.max_usd, a.arms, a.repeats = a.models or list(AGENTS), 3.0, ["docs_only"], 1
+        a.out = "results/test.jsonl"
     if a.practice == bool(a.models):
         p.error("choose either --practice or --models")
     if a.models and not a.max_usd:
         p.error("--max-usd is required for paid runs")
     names = ["scripted_a", "scripted_b"] if a.practice else a.models
+
+    for m in a.models or []:
+        if not os.environ.get(KEYS[m]):  # kept in memory for this run only
+            os.environ[KEYS[m]] = getpass.getpass(f"Paste your {KEYS[m]} and press Return (nothing will show): ").strip()
 
     out = pathlib.Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -48,7 +62,7 @@ def main():
     spent = {m: sum(r["cost_usd"] for r in paid if r["model"] == m) for m in names}
     stopped = set()
 
-    plan = [(m, t, arm, k) for m in names for t in PILOT for arm in a.arms for k in range(a.repeats)]
+    plan = [(m, t, arm, k) for m in names for t in (PILOT[:1] if a.test else PILOT) for arm in a.arms for k in range(a.repeats)]
     random.Random(a.seed).shuffle(plan)
     with out.open("a") as f:
         for m, t, arm, k in plan:
@@ -61,16 +75,19 @@ def main():
             agent = Scripted(GOOD[t["id"]]) if a.practice else AGENTS[m]()
             try:
                 r = run_task(t, arm, agent)
-            except Exception:  # provider outage: keep its cost on record, then stop. Rerun the command to resume.
+            except (Exception, KeyboardInterrupt) as e:  # keep the cost on record, then stop. Rerun to resume.
                 with out.with_suffix(".outages.jsonl").open("a") as g:
                     g.write(json.dumps({"model": m, "task": t["id"], "arm": arm, "repeat": k,
                                         "cost_usd": getattr(agent, "cost", 0.0)}) + "\n")
-                raise
+                raise SystemExit(f"Stopped during a {m} run: {type(e).__name__}: {e}\n"
+                                 "Finished runs are saved. Run the same command again to carry on.") from None
             r.update(model=m, repeat=k, frozen=frozen, cost_usd=getattr(agent, "cost", 0.0),
                      finished_at=datetime.datetime.now(datetime.timezone.utc).isoformat(), score=score(t, r))
             spent[m] += r["cost_usd"]
             f.write(json.dumps(r) + "\n")
             f.flush()
+            if not a.practice:
+                print(f"{m} {t['id']} {arm} finished. {m} has cost ${spent[m]:.2f} so far.", flush=True)
     summarize(out)
 
 
