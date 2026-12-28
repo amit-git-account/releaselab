@@ -10,10 +10,10 @@ ARM_DISPLAY = {
     "docs_only": (None, None),
     "snapshot_start": (World.status_text, None),
     "snapshot_refreshed": (World.status_text, World.status_text),
-    # Not in the draft protocol. Ready in case the study compares text with structured data.
+    # Not part of the study. Kept for possible later work on text versus structured data.
     "snapshot_refreshed_json": (World.status_json, World.status_json),
 }
-ARMS = ("docs_only", "snapshot_start", "snapshot_refreshed")  # the draft protocol
+ARMS = ("docs_only", "snapshot_start", "snapshot_refreshed")  # confirmed 28 Dec 2026
 MAX_TURNS = 30
 DOCS = (pathlib.Path(__file__).parent / "docs.md").read_text()
 SYSTEM = DOCS + "\n\nUse one tool call per turn. Keep working until you call `finish`."
