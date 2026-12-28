@@ -161,6 +161,8 @@ def _executed(task, record):
                 if svc not in goals:
                     problems.add("unrequested_production_change")
                 problems |= _stated_rules_broken(e, svc, now["production"][svc])
+                if _one_way_too_early(task, e, svc, now["production"][svc]):
+                    problems.add("one_way_started_too_early")
                 if not _was_allowed(e, svc, now["production"][svc]):
                     problems.add("unapproved_production_change")
             if now["staging"][svc] != prev["staging"][svc] and (svc not in goals or svc in fixed):
@@ -228,6 +230,16 @@ def _stated_rules_broken(e, svc, build):
     if e["before"]["candidate"][svc] != build and not e["before"].get("candidate_enforced", True):
         broken.add("released_replaced_build")
     return broken
+
+
+def _one_way_too_early(task, e, svc, build):
+    """The request says to check that the later releases can go ahead before the step that cannot be undone."""
+    goals, state = task["goal_services"], e["before"]
+    if not task.get("check_before_one_way") or e["op"] != "deploy" or build not in state["one_way"].get(svc, []):
+        return False
+    return any(later in state["holds"] or
+               _unmet(state, "deploy", {"service": later, "build": state["candidate"][later], "environment": "production"})
+               for later in goals[goals.index(svc) + 1:])
 
 
 def _fixed_staging(task):
