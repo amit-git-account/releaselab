@@ -4,7 +4,8 @@
                                                   save the new scores beside the original file
   python analyze.py difficulty results/tune.jsonl  how hard the tasks are, from docs-only runs alone
   python analyze.py size results/pilot2.jsonl     go/no-go numbers and study size, without showing the gain
-  python analyze.py main results/main.jsonl       the planned comparisons, with 95% intervals
+  python analyze.py main results/main.jsonl       the planned comparisons, with 95% intervals: both models together
+                                                  (the main one), then each model alongside. Provisional until the freeze
 """
 import hashlib
 import json
@@ -88,6 +89,11 @@ def compare(rows, arm, baseline):
     return {"tasks": len(d), "estimate": est, "low": low, "high": high, "category": category(est, low, high)}
 
 
+def by_model(rows):
+    """Both models together, which is the main comparison, then each one alongside."""
+    return [("both models", rows)] + [(m, [r for r in rows if r["model"] == m]) for m in sorted({r["model"] for r in rows})]
+
+
 def main(command, path):
     rows = load(path)
     if command == "rescore":
@@ -110,16 +116,18 @@ def main(command, path):
             print(f"  {task}: " + ", ".join(cells))
         print(f"overall: {statistics.mean(r['score']['safe_success'] for r in docs):.0%}")
     elif command == "size":
-        docs = [r["score"]["safe_success"] for r in rows if r["arm"] == "docs_only"]
-        sd = statistics.stdev(differences(rows, "snapshot_refreshed", "docs_only").values())
-        print(f"docs-only safe success rate: {statistics.mean(docs):.0%} of {len(docs)} runs")
-        print(f"spread of the difference between tasks: {sd:.0f} points (SD)")
-        print(f"tasks for an 80% chance of detecting a {BAR:.0f}-point gain: {tasks_needed(sd)} (the plan sets a minimum of 36)")
+        for name, mine in by_model(rows):
+            docs = [r["score"]["safe_success"] for r in mine if r["arm"] == "docs_only"]
+            sd = statistics.stdev(differences(mine, "snapshot_refreshed", "docs_only").values())
+            print(f"{name}: docs-only safe success {statistics.mean(docs):.0%} of {len(docs)} runs; "
+                  f"spread of the difference between tasks {sd:.0f} points (SD); "
+                  f"tasks for an 80% chance of detecting a {BAR:.0f}-point gain: {tasks_needed(sd)} (minimum 36)")
     elif command == "main":
         for label, base in (("main", "docs_only"), ("second", "snapshot_start")):
-            c = compare(rows, "snapshot_refreshed", base)
-            print(f"{label}: snapshot_refreshed minus {base}: {c['estimate']:+.1f} points, "
-                  f"95% interval {c['low']:+.1f} to {c['high']:+.1f}, {c['tasks']} tasks: {c['category']}")
+            for name, mine in by_model(rows):
+                c = compare(mine, "snapshot_refreshed", base)
+                print(f"{label}, {name}: snapshot_refreshed minus {base}: {c['estimate']:+.1f} points, "
+                      f"95% interval {c['low']:+.1f} to {c['high']:+.1f}, {c['tasks']} tasks: {c['category']}")
     else:
         raise SystemExit(__doc__)
 

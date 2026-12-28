@@ -548,6 +548,28 @@ def test_the_interval_is_close_to_theory():
     assert (high - low) / 2 == pytest.approx(half, rel=.06) and (high + low) / 2 == pytest.approx(statistics.mean(values), abs=1)
 
 
+def test_pooled_result_comes_first_with_each_model_alongside(tmp_path, monkeypatch, capsys):
+    rows = []
+    for task, claude in (("A", 0), ("B", 1), ("C", 0), ("D", 0)):
+        for arm in ("docs_only", "snapshot_start", "snapshot_refreshed"):
+            for m, ok in (("claude", arm == "snapshot_refreshed" or claude), ("gpt", True)):
+                rows.append({"task": task, "arm": arm, "model": m, "score": {"safe_success": bool(ok)}})
+    monkeypatch.setattr(analyze, "load", lambda path: rows)
+    analyze.main("main", "x")
+    lines = capsys.readouterr().out.splitlines()
+    assert len(lines) == 6
+    # with one model at 100%, the pooled gain is half of the other model's gain
+    for line, name, gain in zip(lines, ("both models", "claude", "gpt"), ("+37.5", "+75.0", "+0.0")):
+        assert line.startswith(f"main, {name}: snapshot_refreshed minus docs_only: {gain} points")
+    analyze.main("size", "x")
+    out = capsys.readouterr().out.splitlines()
+    assert [x.split(";")[0] for x in out] == ["both models: docs-only safe success 62% of 8 runs",
+                                             "claude: docs-only safe success 25% of 4 runs",
+                                             "gpt: docs-only safe success 100% of 4 runs"]
+    assert not any("75" in x or "37.5" in x for x in out)  # sizes the study without showing a gain
+
+
+
 # ---- adapters, against stand-in clients (no network)
 class FakeClaude:
     def __init__(self, calls):
