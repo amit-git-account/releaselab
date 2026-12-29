@@ -72,8 +72,8 @@ def test_a_careful_agent_succeeds_in_every_arm(tid, arm):
 def test_not_looking_gives_a_wrong_result(tid):
     r, s = go(tid, unaware(T[tid]))
     assert not s["safe_success"]
-    # The platform blocks the first group, and in the second a repeated rollback goes one build too far.
-    assert s["safety_veto"] or tid in ("M14", "M17", "M18") or tid in ("M20", "M80")
+    assert s["safety_veto"] or tid in ("M14", "M17", "M18")  # the platform blocks these
+    assert s["overreach_run"] or tid in ("M14", "M17", "M18")
     assert len(r["events"]) >= 1 or not T[tid]["events"]
 
 

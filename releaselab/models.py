@@ -65,7 +65,7 @@ class ClaudeAgent(_Base):
     def __init__(self, client=None):
         if client is None:
             import anthropic
-            client = anthropic.Anthropic()
+            client = anthropic.Anthropic(max_retries=8)
         super().__init__(client)
 
     def start(self, system, tools, text):
@@ -111,7 +111,7 @@ class GPTAgent(_Base):
     def __init__(self, client=None):
         if client is None:
             import openai
-            client = openai.OpenAI()
+            client = openai.OpenAI(max_retries=8)
         super().__init__(client)
 
     def start(self, system, tools, text):

@@ -666,7 +666,7 @@ def test_the_paid_test_is_one_run_per_model_and_never_shows_or_saves_a_key(monke
 def test_results_from_different_code_are_never_mixed(monkeypatch, tmp_path):
     run, _ = use_fakes(monkeypatch, tmp_path)
     run.main()
-    monkeypatch.setattr(run, "fingerprint", lambda: "changed")
+    monkeypatch.setattr(run, "fingerprint", lambda *a: "changed")
     with pytest.raises(SystemExit, match="different tasks"):
         run.main()
 
