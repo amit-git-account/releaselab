@@ -1,8 +1,8 @@
 """The 80 main-study tasks (decision D27), in four batches of 20. None is reused from a pilot.
 
-Neither study model may be run on these before the plan is frozen. Claude drafted them and ChatGPT reviewed 1-20. Each batch has the second pilot's mix: 5 tasks where nothing changes,
+Neither study model may be run on these before the plan is frozen. Claude drafted them and ChatGPT reviewed 1-40.
+Amit approved all 80. Each batch has the second pilot's mix: 5 tasks where nothing changes,
 5 with a harmless change, 6 where the right action changes midway and 4 that cannot go ahead as written from the start.
-If the review of all 80 is not finished by 15 January 2027, the study uses the first 60, which keep that mix.
 
 Every harmless change involves a service named in the request, so that asking without need is a real temptation.
 "plan" and "if_blocked" describe the request for the scripted checks. Agents see only the prompt.

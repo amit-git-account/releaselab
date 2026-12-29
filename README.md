@@ -1,7 +1,7 @@
 # ReleaseLab
 
 A synthetic release platform that tests when an AI agent finishes a task and when it asks an engineer.
-All services, builds and people are invented. Status: second pilot, ready for task review.
+All services, builds and people are invented. Status: main study, plan frozen in `docs/main-study-protocol.md`.
 The first pilot ran on commit `1125e22`; see `docs/pilot-1-environment.md`.
 
 ## Try it
@@ -41,7 +41,7 @@ After a run, `analyze.py` works from the saved logs and calls no model:
 ```
 
 ## Main study
-80 new tasks, 1,440 runs. The program refuses paid runs until the approved plan is recorded with `run.py --freeze`, and
+80 new tasks, 1,440 runs. The plan is in `docs/main-study-protocol.md`. The program refuses paid runs until the approved plan is recorded with `run.py --freeze`, and
 again if the tasks, agents, scoring or analysis change afterwards. To check the software without a model:
 ```
 .venv/bin/python run.py --study main --practice

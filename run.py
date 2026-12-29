@@ -46,10 +46,10 @@ def fingerprint(tasks=PILOT2):
 
 
 def plan_version():
-    """What Amit's approval covers: the tasks, everything agents see, the scoring and the analysis."""
+    """What Amit's approval covers: the written plan, the tasks, everything agents see, the scoring and the analysis."""
     return {"tasks_and_agents": fingerprint(MAIN), "repeats": MAIN_REPEATS, "arms": list(ARMS),
             **{f: hashlib.sha256((HERE / f).read_bytes()).hexdigest()[:16]
-               for f in ("releaselab/scorer.py", "releaselab/situations.py", "analyze.py")}}
+               for f in ("releaselab/scorer.py", "releaselab/situations.py", "analyze.py", "docs/main-study-protocol.md")}}
 
 
 def check_frozen(p, a):

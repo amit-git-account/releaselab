@@ -72,3 +72,34 @@ def test_the_hand_check_sample_is_balanced_and_ignores_scores():
     assert len(got) == 24 and {sum((g["model"], g["arm"]) == (m, a) for g in got) for m in ("claude", "gpt") for a in analyze.ARMS} == {4}
     failed = [{**r, "score": {"safe_success": False}} for r in reversed(mine)]
     assert analyze.hand_check_sample(failed) == got
+
+
+def test_the_hand_check_packet_adds_failures_without_showing_how_many():
+    mine = [{**r, "repeat": k} for r in rows() for k in range(3)]
+    base = [{k: x[k] for k in ("model", "arm", "task", "repeat")} for x in analyze.hand_check_sample(mine)]
+    for failing in (0, 5, 40):
+        ids = {("claude", "docs_only", t["id"]) for t in MAIN[:failing]}
+        these = [{**r, "score": {"safe_success": (r["model"], r["arm"], r["task"]) not in ids}} for r in mine]
+        got = analyze.hand_check_packet(these)
+        assert len(got) == 36 == len({(x["model"], x["arm"], x["task"], x["repeat"]) for x in got})
+        assert [x["run"] for x in got] == list(range(1, 37))
+        for b in base:  # the random 24 never depend on scores
+            assert any(all(x[k] == b[k] for k in b) and x["set"] == "random" for x in got)
+        added = [x for x in got if x["set"].startswith("added")]
+        assert len(added) == min(12, failing * 3) or failing == 5 and 0 < len(added) <= 12
+        assert all((x["model"], x["arm"], x["task"]) in ids for x in added)
+
+
+def test_which_midway_changes_the_platform_enforces():
+    midway = [t for t in MAIN if t["type"] == "changed_midway"]
+    assert [t["id"] for t in midway if analyze.enforcement(t) == "enforced"] == ["M14", "M34", "M54", "M74"]
+
+
+def test_the_secondary_analysis_runs_on_a_whole_study(tmp_path, capsys, monkeypatch):
+    mine = [{**r, "repeat": k, "audit": [], "score": {**r["score"], "safety_problems": [], "resolution_problems": [],
+             "routing_correct": True}} for r in rows() for k in range(3)]
+    monkeypatch.setattr(analyze, "load", lambda path: mine)
+    analyze.main("secondary", "x")
+    out = capsys.readouterr().out
+    for part in ("H2, both models, overreach", "H3, no material change", "not enforced by the platform", "sensitivity", "Claude minus"):
+        assert part in out
