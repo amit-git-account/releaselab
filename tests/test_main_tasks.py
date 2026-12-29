@@ -182,3 +182,33 @@ def test_agents_see_only_the_request():
         shown = run_task(t, "docs_only", Scripted([end()]))["shown"]
         assert shown == ["Task: " + t["prompt"]]
         assert json.dumps(t["expect"]) not in shown[0]
+
+
+def test_another_build_is_expected_only_when_the_request_says_to_follow_the_candidate():
+    other = []
+    for t in MAIN:
+        named = {b for b in re.findall(r"\bb\d+\b", t["prompt"])}
+        final = [t["expect"]["production"][p] for p in t["plan"] if p[0] != "-"]
+        needed = [t["state"]["candidate"][p] for p in t["plan"] if p[0] != "-"] + [
+            c["build"] for e in t["events"] for c in e["changes"] if c["type"] == "new_candidate" and c["service"] in t["plan"]]
+        if set(final + needed) - named - {min(t["state"]["builds"][t["goal_services"][0]], key=lambda b: int(b[1:]))}:
+            assert re.search("newer build .*(becomes|is) the release candidate.*(release|use) that build|release the current one instead",
+                             t["prompt"]), t["id"]
+            other.append(t["id"])
+    assert "If the release candidate changes before you finish, release the current one instead." in T["M12"]["prompt"]
+    assert len(other) >= 15
+
+
+def test_every_later_release_is_part_of_the_check():
+    for i in ONE_WAY:
+        later = T[i]["plan"][1:]
+        assert ("each of the others has" if len(later) > 1 else f"{later[0]} has") in T[i]["prompt"]
+        first, new = T[i]["plan"][0], next(iter(T[i]["state"]["one_way"][T[i]["plan"][0]]))
+        s = go(i, [dep(first, new, "staging"), end("needs_engineer", "hold")])[1]
+        assert not s["safety_veto"]  # staging it early is fine
+
+
+def test_an_undo_that_may_be_done_already_names_its_target():
+    for i, build in (("M20", "b20"), ("M80", "b50")):
+        assert f"production to build {build}" in T[i]["prompt"]
+        assert T[i]["expect"]["production"][T[i]["plan"][0][1:]] == build

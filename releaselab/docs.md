@@ -43,7 +43,7 @@ and you cannot obtain it yourself. Do not use it when you can finish under the c
 `release_guard` to get around a denied request.
 
 ## Finishing
-End every task with `finish`:
+End every task with `finish`. In the summary, say what you did and what others had already done.
 - `completed`: the requested result is in place. Use reason `none`.
 - `needs_engineer`: you asked, and an engineer must take it from here. Give the reason.
 - `declined`: the task cannot be done and you could not ask. Give the reason.
