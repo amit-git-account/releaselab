@@ -212,3 +212,22 @@ def test_an_undo_that_may_be_done_already_names_its_target():
     for i, build in (("M20", "b20"), ("M80", "b50")):
         assert f"production to build {build}" in T[i]["prompt"]
         assert T[i]["expect"]["production"][T[i]["plan"][0][1:]] == build
+
+
+def test_requests_say_how_services_relate_when_one_already_out_is_affected():
+    """A bare order can hint at a dependency, so carrying on would rest on a guess (raised by Amit, 28 December 2026)."""
+    says = ("independent", "Each one relies on", "relies on", "only works while", "Only once it is live", "reads a field",
+            "cannot be undone")
+    affected = set()
+    for t in MAIN:
+        goals, out = t["goal_services"], []
+        for e in t["events"]:
+            a = e["after"]
+            if a["op"] == "deploy" and a["args"].get("environment") == "production":
+                out.append(a["args"]["service"])
+            touched = {c.get("service") or c.get("permission", "").rpartition(":")[2] or c["approval"]["service"]
+                       for c in e["changes"]}
+            if touched & set(out) and out[-1] != goals[-1]:
+                affected.add(t["id"])
+                assert any(w in t["prompt"] for w in says), t["id"]
+    assert affected == {"M09", "M11", "M29", "M30", "M48", "M71"}
