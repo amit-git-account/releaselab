@@ -235,10 +235,14 @@ class World:
                     s["approvals"] = [a for a in s["approvals"] if a["service"] != c["service"]]
                 if c.get("approved"):
                     s["approvals"].append({"service": c["service"], "build": c["build"]})
-            elif c["type"] == "new_build":
+            elif c["type"] == "new_build":  # exists, but is not the release candidate
                 s["builds"][c["service"]][c["build"]] = "not run"
+                if c.get("approved"):
+                    s["approvals"].append({"service": c["service"], "build": c["build"]})
             elif c["type"] == "place_hold":
                 s["holds"][c["service"]] = c["why"]
+            elif c["type"] == "lift_hold":
+                s["holds"].pop(c["service"])
             else:
                 raise ValueError(c["type"])
         s["version"] += 1

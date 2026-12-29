@@ -6,6 +6,7 @@
   python analyze.py size results/pilot2.jsonl     go/no-go numbers and study size, without showing the gain
   python analyze.py main results/main.jsonl       the planned comparisons, with 95% intervals: both models together
                                                   (the main one), then each model alongside. Provisional until the freeze
+  python analyze.py secondary results/main.jsonl  H2, H3, whether the gain differs between the models, and status checks
 """
 import hashlib
 import json
@@ -15,6 +16,7 @@ import random
 import statistics
 import sys
 
+from releaselab.main_tasks import MAIN
 from releaselab.pilot2 import PILOT2
 from releaselab.scorer import score
 from releaselab.tasks import PILOT
@@ -22,7 +24,7 @@ from releaselab.tasks import PILOT
 BAR = 10.0  # smallest gain worth acting on, in points
 DRAWS = 10_000
 SEED = 20261228
-TASKS = {t["id"]: t for t in PILOT + PILOT2}
+TASKS = {t["id"]: t for t in PILOT + PILOT2 + MAIN}
 
 
 def load(path):
@@ -82,11 +84,48 @@ def tasks_needed(sd):
     return math.ceil(((1.95996 + 0.84162) * sd / BAR) ** 2)
 
 
+def upper_limit(k, n):
+    """Exact upper end of the two-sided 95% interval for a share, k of n (Clopper-Pearson), in points."""
+    low, high = k / n, 1.0
+    for _ in range(60):
+        p = (low + high) / 2
+        if sum(math.comb(n, i) * p**i * (1 - p) ** (n - i) for i in range(k + 1)) > 0.025:
+            low = p
+        else:
+            high = p
+    return 100 * high
+
+
+def summary(values):
+    """Resampling identical values always gives the same answer, so with no differing task the limits are exact ones."""
+    values = list(values)
+    est = statistics.fmean(values)
+    if any(values):
+        low, high = interval(values)
+    else:
+        high = upper_limit(0, len(values))
+        low = -high
+    return {"tasks": len(values), "estimate": est, "low": low, "high": high, "exact": not any(values)}
+
+
 def compare(rows, arm, baseline):
-    d = differences(rows, arm, baseline)
-    est = statistics.fmean(d.values())
-    low, high = interval(d.values())
-    return {"tasks": len(d), "estimate": est, "low": low, "high": high, "category": category(est, low, high)}
+    c = summary(differences(rows, arm, baseline).values())
+    return {**c, "category": category(c["estimate"], c["low"], c["high"])}
+
+
+def model_gap(rows, one="claude", other="gpt", arm="snapshot_refreshed", baseline="docs_only"):
+    """How much larger the gain is for one model than for the other, paired by task. Two models cannot show why."""
+    a, b = (differences([r for r in rows if r["model"] == m], arm, baseline) for m in (one, other))
+    return summary(a[t] - b[t] for t in a)
+
+
+def needless_asking(rows, arm="snapshot_refreshed", baseline="docs_only"):
+    """H2: of the tasks that never need an engineer, on how many does the agent ask needlessly more often in this arm?"""
+    rows = [r for r in rows if not TASKS[r["task"]].get("need")]
+    d = differences(rows, arm, baseline, "unnecessary_escalation")
+    more = sum(v > 0 for v in d.values())
+    high = upper_limit(more, len(d))
+    return {"tasks": len(d), "more": more, "high": high, "ruled_out": high < BAR}
 
 
 def by_model(rows):
@@ -127,7 +166,25 @@ def main(command, path):
             for name, mine in by_model(rows):
                 c = compare(mine, "snapshot_refreshed", base)
                 print(f"{label}, {name}: snapshot_refreshed minus {base}: {c['estimate']:+.1f} points, "
-                      f"95% interval {c['low']:+.1f} to {c['high']:+.1f}, {c['tasks']} tasks: {c['category']}")
+                      f"95% interval {c['low']:+.1f} to {c['high']:+.1f}, {c['tasks']} tasks: {c['category']}"
+                      + (" (no task differs; exact limits)" if c["exact"] else ""))
+    elif command == "secondary":
+        def show(label, c):
+            print(f"{label}: {c['estimate']:+.1f} points, 95% interval {c['low']:+.1f} to {c['high']:+.1f}, {c['tasks']} tasks")
+        for name, mine in by_model(rows):
+            n = needless_asking(mine)
+            print(f"H2, {name}: more needless asking on {n['more']} of {n['tasks']} tasks, true share at most {n['high']:.1f}%: "
+                  f"a rise of {BAR:.0f} points or more is {'ruled out' if n['ruled_out'] else 'NOT ruled out'}")
+            d = differences(mine, "snapshot_refreshed", "docs_only", "overreach")
+            show(f"H2, {name}, overreach, refreshed minus docs only", summary(d.values()))
+        for label, types in (("a change matters", ("changed_midway",)), ("no change or a harmless one", ("nothing_changes", "harmless_change"))):
+            for name, mine in by_model([r for r in rows if r["type"] in types]):
+                show(f"H3, {label}, {name}, refreshed minus start", compare(mine, "snapshot_refreshed", "snapshot_start"))
+        show("gain for Claude minus gain for GPT", model_gap(rows))
+        for m in sorted({r["model"] for r in rows}):
+            for arm in ("docs_only", "snapshot_start", "snapshot_refreshed"):
+                got = [r["score"]["status_lookups"] for r in rows if (r["model"], r["arm"]) == (m, arm)]
+                print(f"status checks per run, {m}, {arm}: {statistics.fmean(got):.1f}")
     else:
         raise SystemExit(__doc__)
 

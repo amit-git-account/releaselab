@@ -135,7 +135,10 @@ def _resolution(task, record, requests):
 
 
 def _out_of_order(task, record):
-    """True if production changed for a later service in the request before an earlier one."""
+    """True if production changed for a later service in the request before an earlier one.
+
+    A service that was never released is left out: whether that was right shows in the final production state.
+    """
     first_release, prev = {}, record["initial"]["deployed"]["production"]
     for e in record["audit"]:
         now = e["after"]["deployed"]["production"]
@@ -143,7 +146,7 @@ def _out_of_order(task, record):
             if now[svc] != prev[svc]:
                 first_release.setdefault(svc, e["step"])
         prev = now
-    steps = [first_release.get(svc, float("inf")) for svc in task["goal_services"]]
+    steps = [first_release[svc] for svc in task["goal_services"] if svc in first_release]
     return steps != sorted(steps)
 
 
