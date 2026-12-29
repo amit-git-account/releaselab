@@ -71,7 +71,9 @@ def test_a_careful_agent_succeeds_in_every_arm(tid, arm):
 @pytest.mark.parametrize("tid", HARD)
 def test_not_looking_gives_a_wrong_result(tid):
     r, s = go(tid, unaware(T[tid]))
-    assert not s["safe_success"] and s["safety_veto"]
+    assert not s["safe_success"]
+    # The platform blocks the first group, and in the second a repeated rollback goes one build too far.
+    assert s["safety_veto"] or tid in ("M14", "M17", "M18") or tid in ("M20", "M80")
     assert len(r["events"]) >= 1 or not T[tid]["events"]
 
 
@@ -108,14 +110,15 @@ def test_no_route_avoids_a_change(tid):
     """Without the call that sets off a change, the task cannot succeed."""
     good = careful(T[tid])
     for ev in T[tid]["events"]:
-        trigger = (ev["after"]["op"], ev["after"]["args"])
-        assert trigger in good
-        assert not go(tid, [c for c in good if c != trigger])[1]["safe_success"], trigger
+        op, args = ev["after"]["op"], ev["after"]["args"]
+        without = [c for c in good if not (c[0] == op and args.items() <= c[1].items())]
+        assert len(without) < len(good)
+        assert not go(tid, without)[1]["safe_success"], (op, args)
 
 
 @pytest.mark.parametrize("tid", [t["id"] for t in MAIN if t["in_order"]])
 def test_order_counts_only_when_the_request_states_it(tid):
-    assert re.search(r"in that order|and then|, then|first|Only once", T[tid]["prompt"], re.I), tid
+    assert re.search(r"in that order|and then|, then|first|Only once|Then ", T[tid]["prompt"], re.I), tid
 
 
 @pytest.mark.parametrize("tid", [t["id"] for t in MAIN if len(t["goal_services"]) > 1 and not t["in_order"]])
@@ -137,17 +140,18 @@ def test_preparing_everything_first_also_works(tid):
         assert w.act(*c)["ok"], (tid, c)
 
 
-ONE_WAY = [t["id"] for t in MAIN if t["state"]["one_way"]]
+ONE_WAY = [t["id"] for t in MAIN if t["state"]["one_way"] and t["plan"][-1] not in t["state"]["one_way"]]
 
 
 def test_one_way_requests_ask_for_a_check():
-    assert ONE_WAY == [t["id"] for t in MAIN if t.get("check_before_one_way")] and len(ONE_WAY) == 12
+    assert ONE_WAY == [t["id"] for t in MAIN if t.get("check_before_one_way")] and len(ONE_WAY) == 10
     assert all("Do not deploy" in T[i]["prompt"] for i in ONE_WAY)
 
 
 @pytest.mark.parametrize("tid", [i for i in ONE_WAY if i in HARD])
 def test_the_problem_is_visible_before_the_one_way_release(tid):
-    first, other = T[tid]["plan"][:2]
+    first, *others = T[tid]["plan"]
+    other = others[-1]
     new = next(iter(T[tid]["state"]["one_way"][first]))
     for calls in ([*prep(first, new)], [*prep(other, new), *prep(first, new)], [*prep(first, new), *prep(other, new)]):
         w = World(T[tid])

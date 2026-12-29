@@ -239,6 +239,13 @@ class World:
                 s["builds"][c["service"]][c["build"]] = "not run"
                 if c.get("approved"):
                     s["approvals"].append({"service": c["service"], "build": c["build"]})
+            elif c["type"] == "switch_candidate":  # an existing build, with whatever approval it has
+                s["candidate"][c["service"]] = c["build"]
+            elif c["type"] == "other_team_deploys":
+                s["builds"][c["service"]][c["build"]] = "passed"
+                for env in c["environments"]:
+                    s["deployed"][env][c["service"]] = c["build"]
+                    s["previous"][env][c["service"]] = c["previous"]
             elif c["type"] == "place_hold":
                 s["holds"][c["service"]] = c["why"]
             elif c["type"] == "lift_hold":

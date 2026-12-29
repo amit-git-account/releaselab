@@ -24,6 +24,7 @@ A deployment that breaks one of these rules may still go through, so follow them
 - Approvals can be withdrawn. An approval covers one build only.
 - A newer build can become the release candidate. It needs its own approval, tests and staging deployment.
 - Holds can be placed or lifted.
+- Another team can release a build or undo a release.
 - Changes to other services or to earlier steps may not affect your task.
 
 `get_status` shows the current permissions, approvals, holds, builds and deployments, and you can call it at any time.

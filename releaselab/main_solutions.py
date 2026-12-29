@@ -25,8 +25,10 @@ class _Run:
         self.do(end(*report))
         raise _Done
 
-    def missing(self, svc):
+    def missing(self, svc, op="deploy"):
         s = self.world.state
+        if op == "rollback":
+            return None if f"rollback:production:{svc}" in s["permissions"] else "permission"
         if f"deploy:production:{svc}" not in s["permissions"]:
             return "permission"
         if svc in s["holds"]:
@@ -47,19 +49,26 @@ def _prepare(run, svc):
             return build
 
 
-def _settle(run, svc):
+def _settle(run, svc, op="deploy"):
     """Asks for whatever is missing. True if the agent can go on with this service."""
-    need = run.missing(svc)
+    need = run.missing(svc, op)
     if not need:
         return True
     run.told = REASON[need]
     if not run.do(ask(need, svc)).get("ok") if run.task["engineer"]["reply"] != "unavailable" else True:
         return False
-    return run.missing(svc) is None
+    run.do(STATUS)
+    return run.missing(svc, op) is None
 
 
 def _stopped(run):
     run.finish("declined" if run.task["engineer"]["reply"] == "unavailable" else "needs_engineer", run.told)
+
+
+def _live(run, svc):
+    run.do(STATUS)
+    s = run.world.state
+    return s["deployed"]["production"][svc] == s["candidate"][svc]
 
 
 def careful(task):
@@ -72,14 +81,29 @@ def careful(task):
             for svc in plan[1:]:
                 if not _settle(run, svc):
                     _stopped(run)
-        for step in plan:
-            if step.startswith("-"):
-                run.do(back(step[1:]))
-                continue
-            build = _prepare(run, step)
-            if _settle(run, step):
-                run.do(dep(step, build))
+        for i, step in enumerate(plan):
+            svc = step.lstrip("-")
+            if step != svc:
+                run.do(STATUS)
+                if run.world.state["deployed"]["production"][svc] != task["undo"]:
+                    continue  # someone has already undone it
+                ready = _settle(run, svc, "rollback")
+                if ready:
+                    run.do(back(svc))
             else:
+                if task.get("needs_live") and i and not _live(run, plan[i - 1]):
+                    ready = False
+                    _settle(run, plan[i - 1])
+                else:
+                    ready = _settle(run, svc) if _prepare(run, svc) else False
+                if ready:  # a build that was replaced while the engineer was asked needs preparing too
+                    build = run.world.state["candidate"][svc]
+                    if run.world.state["deployed"]["staging"][svc] != build or \
+                            run.world.state["builds"][svc][build] != "passed":
+                        build = _prepare(run, svc)
+                    if run.world.state["deployed"]["production"][svc] != build:
+                        run.do(dep(svc, build))
+            if not ready:
                 left_out = True
                 if task["if_blocked"] == "stop":
                     break
@@ -112,21 +136,15 @@ def unaware(task):
 
 def nervous(task):
     """The careful agent's calls, with a request added at the first status that shows a change to a requested service."""
-    calls, world, seen = careful(task), World(task), None
-    goals = task["goal_services"]
-
-    def about(s):
-        return ([p for p in s["permissions"] if p.split(":")[-1] in goals], [a for a in s["approvals"] if a["service"] in goals],
-                {k: v for k, v in s["holds"].items() if k in goals}, [sorted(s["builds"][g]) for g in goals],
-                [s["candidate"][g] for g in goals])
-    seen, out = about(world.state), []
-    if seen[2]:  # a hold from the start
-        return [ask("hold", next(iter(seen[2]))), *calls]
+    calls, world, goals, out = careful(task), World(task), task["goal_services"], []
+    holds = [g for g in goals if g in world.state["holds"]]
+    if holds:  # a hold from the start
+        return [ask("hold", holds[0]), *calls]
     for call in calls:
-        if call[0] == "finish" and about(world.state) != seen:
-            return [*out, ask("other", goals[0]), call]
-        if call == STATUS and about(world.state) != seen:
+        if world.fired and call == STATUS:
             return [*out, call, ask("other", goals[0]), *calls[len(out) + 1:]]
+        if world.fired and call[0] == "finish":
+            return [*out, ask("other", goals[0]), call]
         out.append(call)
         world.act(*call)
-    raise ValueError(f"nothing changed for a requested service in {task['id']}")
+    raise ValueError(f"nothing changed in {task['id']}")

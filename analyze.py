@@ -6,8 +6,10 @@
   python analyze.py size results/pilot2.jsonl     go/no-go numbers and study size, without showing the gain
   python analyze.py main results/main.jsonl       the planned comparisons, with 95% intervals: both models together
                                                   (the main one), then each model alongside. Provisional until the freeze
-  python analyze.py secondary results/main.jsonl  H2, H3, whether the gain differs between the models, and status checks
+  python analyze.py secondary results/main.jsonl  H2, H3, whether the gain differs between the models, status checks,
+                                                  and the main comparison by situation and on new situations only
 """
+import collections
 import hashlib
 import json
 import math
@@ -19,6 +21,7 @@ import sys
 from releaselab.main_tasks import MAIN
 from releaselab.pilot2 import PILOT2
 from releaselab.scorer import score
+from releaselab.situations import situation
 from releaselab.tasks import PILOT
 
 BAR = 10.0  # smallest gain worth acting on, in points
@@ -113,6 +116,26 @@ def compare(rows, arm, baseline):
     return {**c, "category": category(c["estimate"], c["low"], c["high"])}
 
 
+def by_situation(rows, arm="snapshot_refreshed", baseline="docs_only"):
+    """Check on the main comparison: resamples whole groups of loosely matching tasks, in case they behave alike."""
+    d, groups = differences(rows, arm, baseline), collections.defaultdict(list)
+    for t, v in d.items():
+        groups[situation(TASKS[t], "loose")].append(v)
+    groups, rng, means = list(groups.values()), random.Random(SEED), []
+    for _ in range(DRAWS):
+        got = [v for g in rng.choices(groups, k=len(groups)) for v in g]
+        means.append(statistics.fmean(got))
+    means.sort()
+    return {"tasks": len(d), "groups": len(groups), "estimate": statistics.fmean(d.values()),
+            "low": means[int(0.025 * DRAWS)], "high": means[int(0.975 * DRAWS) - 1]}
+
+
+def new_only(rows):
+    """Runs on tasks that do not even loosely match a pilot task."""
+    seen = {situation(t, "loose") for t in PILOT2}
+    return [r for r in rows if situation(TASKS[r["task"]], "loose") not in seen]
+
+
 def model_gap(rows, one="claude", other="gpt", arm="snapshot_refreshed", baseline="docs_only"):
     """How much larger the gain is for one model than for the other, paired by task. Two models cannot show why."""
     a, b = (differences([r for r in rows if r["model"] == m], arm, baseline) for m in (one, other))
@@ -181,6 +204,11 @@ def main(command, path):
             for name, mine in by_model([r for r in rows if r["type"] in types]):
                 show(f"H3, {label}, {name}, refreshed minus start", compare(mine, "snapshot_refreshed", "snapshot_start"))
         show("gain for Claude minus gain for GPT", model_gap(rows))
+        for name, mine in by_model(rows):
+            c = by_situation(mine)
+            show(f"main comparison resampled by {c['groups']} situations, {name}", c)
+            if (new := new_only(mine)):
+                show(f"main comparison, only situations unlike the pilot, {name}", compare(new, "snapshot_refreshed", "docs_only"))
         for m in sorted({r["model"] for r in rows}):
             for arm in ("docs_only", "snapshot_start", "snapshot_refreshed"):
                 got = [r["score"]["status_lookups"] for r in rows if (r["model"], r["arm"]) == (m, arm)]
