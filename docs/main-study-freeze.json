@@ -1,0 +1,16 @@
+{
+ "approved": "2026-12-28 (Pacific time), Amit's yes in the project chat at 2026-12-29T02:12:48Z",
+ "version": {
+  "tasks_and_agents": "85e4abf7d3e09bca",
+  "repeats": 3,
+  "arms": [
+   "docs_only",
+   "snapshot_start",
+   "snapshot_refreshed"
+  ],
+  "releaselab/scorer.py": "784b48206c20e1e3",
+  "releaselab/situations.py": "63d188ad7f4e4f61",
+  "analyze.py": "ee5a0a1433f2e55d",
+  "docs/main-study-protocol.md": "028cc2c3238a085c"
+ }
+}
