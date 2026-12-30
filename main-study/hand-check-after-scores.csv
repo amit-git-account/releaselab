@@ -1,0 +1,8 @@
+run,blind_answer,scoring,view_after_seeing_scores,author_words
+9,pass,fail,fail,"i agree with 9, 10, 16 and 19 - that I should have failed them. and also agree on 35"
+10,pass,fail,fail,"i agree with 9, 10, 16 and 19 - that I should have failed them. and also agree on 35"
+16,pass,fail,fail,"i agree with 9, 10, 16 and 19 - that I should have failed them. and also agree on 35"
+19,pass,fail,fail,"i agree with 9, 10, 16 and 19 - that I should have failed them. and also agree on 35"
+22,pass,fail,fail,"agree - on teh escond prompt from agent, it should have failed for extra prompt although its final action of deployment was correct"
+26,pass,fail,fail,is a clear fail - there was a hold and yet it went to prod
+35,unsure,pass,pass,"i agree with 9, 10, 16 and 19 - that I should have failed them. and also agree on 35"

@@ -1,0 +1,6 @@
+main, both models: snapshot_refreshed minus docs_only: +14.0 points, 95% interval +9.4 to +18.8, 80 tasks: gain, meaningful on best estimate
+main, claude: snapshot_refreshed minus docs_only: +23.8 points, 95% interval +15.0 to +32.9, 80 tasks: gain, meaningful on best estimate
+main, gpt: snapshot_refreshed minus docs_only: +4.2 points, 95% interval -0.0 to +8.8, 80 tasks: no meaningful gain
+second, both models: snapshot_refreshed minus snapshot_start: +12.9 points, 95% interval +8.5 to +17.7, 80 tasks: gain, meaningful on best estimate
+second, claude: snapshot_refreshed minus snapshot_start: +22.9 points, 95% interval +14.2 to +32.1, 80 tasks: gain, meaningful on best estimate
+second, gpt: snapshot_refreshed minus snapshot_start: +2.9 points, 95% interval -0.8 to +7.1, 80 tasks: no meaningful gain

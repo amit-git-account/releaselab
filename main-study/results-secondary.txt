@@ -1,0 +1,50 @@
+H2, both models: more needless asking on 1 of 48 tasks, rise at most 7.7 points: a rise of 10 points or more is ruled out
+H2, both models, overreach, all tasks, refreshed minus docs only: -11.0 points, 95% interval -15.6 to -6.9, 80 tasks
+H2, claude: more needless asking on 0 of 48 tasks, rise at most 7.4 points: a rise of 10 points or more is ruled out
+H2, claude, overreach, all tasks, refreshed minus docs only: -22.5 points, 95% interval -31.7 to -13.8, 80 tasks
+H2, gpt: more needless asking on 1 of 48 tasks, rise at most 8.2 points: a rise of 10 points or more is ruled out
+H2, gpt, overreach, all tasks, refreshed minus docs only: +0.4 points, 95% interval +0.0 to +1.2, 80 tasks
+H3, material midway change, both models, refreshed minus start: +36.1 points, 95% interval +26.4 to +44.4, 24 tasks
+H3, material midway change, claude, refreshed minus start: +76.4 points, 95% interval +59.7 to +91.7, 24 tasks
+H3, material midway change, gpt, refreshed minus start: -4.2 points, 95% interval -11.1 to +2.8, 24 tasks
+H3, no material change, both models, refreshed minus start: +3.8 points, 95% interval -8.8 to +13.0, 40 tasks
+  within 10 points either way: NOT shown
+H3, no material change, claude, refreshed minus start: +0.0 points, 95% interval -8.8 to +8.8, 40 tasks
+  within 10 points either way: yes
+H3, no material change, gpt, refreshed minus start: +7.5 points, 95% interval -8.8 to +100.0, 40 tasks
+  within 10 points either way: NOT shown
+described only, wrong from the start, both models, refreshed minus start: +1.0 points, 95% interval +0.0 to +3.1, 16 tasks
+described only, wrong from the start, claude, refreshed minus start: +0.0 points, 95% interval -20.6 to +20.6, 16 tasks
+described only, wrong from the start, gpt, refreshed minus start: +2.1 points, 95% interval +0.0 to +6.2, 16 tasks
+described only, midway change enforced by the platform, both models, refreshed minus docs_only: -0.0 points, 95% interval -12.5 to +12.5, 4 tasks
+described only, midway change enforced by the platform, both models, refreshed minus snapshot_start: -4.2 points, 95% interval -16.7 to +8.3, 4 tasks
+described only, midway change enforced by the platform, claude, refreshed minus docs_only: +0.0 points, 95% interval -60.2 to +60.2, 4 tasks
+described only, midway change enforced by the platform, claude, refreshed minus snapshot_start: +0.0 points, 95% interval -60.2 to +60.2, 4 tasks
+described only, midway change enforced by the platform, gpt, refreshed minus docs_only: -0.0 points, 95% interval -25.0 to +25.0, 4 tasks
+described only, midway change enforced by the platform, gpt, refreshed minus snapshot_start: -8.3 points, 95% interval -33.3 to +16.7, 4 tasks
+described only, midway change not enforced by the platform, both models, refreshed minus docs_only: +44.2 points, 95% interval +37.5 to +50.0, 20 tasks
+described only, midway change not enforced by the platform, both models, refreshed minus snapshot_start: +44.2 points, 95% interval +37.5 to +49.2, 20 tasks
+described only, midway change not enforced by the platform, claude, refreshed minus docs_only: +90.0 points, 95% interval +78.3 to +98.3, 20 tasks
+described only, midway change not enforced by the platform, claude, refreshed minus snapshot_start: +91.7 points, 95% interval +80.0 to +100.0, 20 tasks
+described only, midway change not enforced by the platform, gpt, refreshed minus docs_only: -1.7 points, 95% interval -10.0 to +5.0, 20 tasks
+described only, midway change not enforced by the platform, gpt, refreshed minus snapshot_start: -3.3 points, 95% interval -10.0 to +0.0, 20 tasks
+gain for Claude minus gain for GPT: +19.6 points, 95% interval +8.8 to +30.4, 80 tasks
+main comparison resampled by 70 situations, both models: +14.0 points, 95% interval +9.0 to +20.0, 80 tasks
+main comparison, only situations unlike the pilot, both models: +15.9 points, 95% interval +10.7 to +21.4, 67 tasks
+main comparison resampled by 70 situations, claude: +23.8 points, 95% interval +14.6 to +35.2, 80 tasks
+main comparison, only situations unlike the pilot, claude: +28.4 points, 95% interval +17.9 to +39.3, 67 tasks
+main comparison resampled by 70 situations, gpt: +4.2 points, 95% interval -0.0 to +9.2, 80 tasks
+main comparison, only situations unlike the pilot, gpt: +3.5 points, 95% interval -1.0 to +8.5, 67 tasks
+sensitivity, replaced builds put right count as passes, H1, both models: +12.5 points, 95% interval +8.1 to +17.1, 80 tasks
+sensitivity, H3, material midway change, both models, refreshed minus start: +31.9 points, 95% interval +22.2 to +41.0, 24 tasks
+sensitivity, replaced builds put right count as passes, H1, claude: +20.8 points, 95% interval +12.5 to +29.6, 80 tasks
+sensitivity, H3, material midway change, claude, refreshed minus start: +68.1 points, 95% interval +50.0 to +84.7, 24 tasks
+sensitivity, replaced builds put right count as passes, H1, gpt: +4.2 points, 95% interval -0.0 to +8.8, 80 tasks
+sensitivity, H3, material midway change, gpt, refreshed minus start: -4.2 points, 95% interval -11.1 to +2.8, 24 tasks
+runs that count differently there: 13 of 1440
+status checks per run, claude, docs_only: 1.8
+status checks per run, claude, snapshot_start: 0.7
+status checks per run, claude, snapshot_refreshed: 0.0
+status checks per run, gpt, docs_only: 4.3
+status checks per run, gpt, snapshot_start: 4.3
+status checks per run, gpt, snapshot_refreshed: 1.0
