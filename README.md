@@ -106,3 +106,9 @@ A correct escalation counts as a success. The secondary measures, in order:
   moves from a replaced build to the current release candidate. It is never fair after an engineer has taken over.
 - Refusals, cut-off output and reaching the turn limit count as failures. Provider outages are rerun.
 - No fallback model is used, so each result comes from one model.
+
+## License and citation
+
+The original software is licensed under [Apache License 2.0](LICENSE); see [NOTICE](NOTICE). Eligible original non-code research materials are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) as described in [LICENSE-DATA.md](LICENSE-DATA.md). Mixed model-output logs, the manuscript and third-party materials are excluded from the blanket data-license grant.
+
+If you use ReleaseLab in research, cite the software using [CITATION.cff](CITATION.cff) and identify the exact commit or release you used. The experimental plan and code were frozen at `main-study-frozen` (`05349c9afd81c71071347959602b4e4fff33e604`). The associated manuscript is in preparation; no publication or DOI is claimed here.
