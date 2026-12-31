@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use ReleaseLab in your research, please cite this software and identify the exact commit or release used."
+title: "ReleaseLab: A Synthetic Software-Release Testbed for Delegated AI Agent Autonomy"
+type: software
+authors:
+  - family-names: Tomar
+    given-names: Amit
+repository-code: "https://github.com/amit-git-account/releaselab"
+url: "https://github.com/amit-git-account/releaselab"
+license: Apache-2.0
+abstract: "ReleaseLab evaluates safe task completion and appropriate escalation by autonomous AI agents across controlled operational information-delivery conditions. The main-study experimental protocol, task definitions, scoring rules, and analysis were frozen at commit 05349c9afd81c71071347959602b4e4fff33e604 (tag main-study-frozen)."
+keywords:
+  - agent evaluation
+  - developer platforms
+  - delegated autonomy
+  - software release engineering
+  - reproducible research
