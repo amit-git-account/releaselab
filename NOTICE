@@ -1,0 +1,10 @@
+ReleaseLab
+Copyright 2026 Amit Tomar
+
+This project provides a synthetic software-release research testbed and
+associated analysis tools. It is an independent research artifact, not
+an official product of any employer or model provider.
+
+The source code is distributed under the Apache License, Version 2.0.
+See LICENSE-DATA.md for the separate scope of research-material licensing.
+Third-party materials and dependencies retain their respective terms.
