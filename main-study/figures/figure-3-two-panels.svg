@@ -1,0 +1,293 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="252pt" height="284.4pt" viewBox="0 0 252 284.4" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.8, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 284.4 
+L 252 284.4 
+L 252 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 69.211268 23.924858 
+L 186.918486 23.924858 
+L 186.918486 35.619256 
+L 69.211268 35.619256 
+z
+" clip-path="url(#p093ed98482)" style="fill: #6b6b6b"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 69.211268 41.643643 
+L 188.378873 41.643643 
+L 188.378873 53.338042 
+L 69.211268 53.338042 
+z
+" clip-path="url(#p093ed98482)" style="fill: #6b6b6b"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 69.211268 59.362429 
+L 206.487676 59.362429 
+L 206.487676 71.056827 
+L 69.211268 71.056827 
+z
+" clip-path="url(#p093ed98482)" style="fill: #6b6b6b"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 69.211268 20.912664 
+L 69.211268 74.069021 
+" clip-path="url(#p093ed98482)" style="fill: none; stroke: #8a8a8a; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 7.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', sans-serif; text-anchor: start; fill: #191919" x="2.484507" y="13.992724" transform="rotate(-0 2.484507 13.992724)">A</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', sans-serif; text-anchor: start; fill: #191919" x="13.132394" y="13.992724" transform="rotate(-0 13.132394 13.992724)">Safe success, both models</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', sans-serif; text-anchor: start; fill: #191919" x="2.484507" y="31.71151" transform="rotate(-0 2.484507 31.71151)">On demand</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', sans-serif; text-anchor: start; fill: #191919" x="189.402993" y="31.71151" transform="rotate(-0 189.402993 31.71151)">84.0%</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', sans-serif; text-anchor: start; fill: #191919" x="2.484507" y="49.430296" transform="rotate(-0 2.484507 49.430296)">At start</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', sans-serif; text-anchor: start; fill: #191919" x="190.86338" y="49.430296" transform="rotate(-0 190.86338 49.430296)">85.0%</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', sans-serif; text-anchor: start; fill: #191919" x="2.484507" y="67.149081" transform="rotate(-0 2.484507 67.149081)">Refreshed</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', sans-serif; text-anchor: start; fill: #191919" x="208.972183" y="67.149081" transform="rotate(-0 208.972183 67.149081)">97.9%</text>
+   </g>
+  </g>
+  <g id="axes_2">
+   <g id="patch_5">
+    <path d="M 110.028169 155.717972 
+L 189.887324 155.717972 
+L 189.887324 167.048545 
+L 110.028169 167.048545 
+z
+" clip-path="url(#p83c19fba32)" style="fill: #b3400f"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 110.028169 155.717972 
+L 110.028169 155.717972 
+L 110.028169 167.048545 
+L 110.028169 167.048545 
+z
+" clip-path="url(#p83c19fba32)" style="fill: #86b6ef"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 110.028169 172.885507 
+L 191.366197 172.885507 
+L 191.366197 184.21608 
+L 110.028169 184.21608 
+z
+" clip-path="url(#p83c19fba32)" style="fill: #b3400f"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 110.028169 172.885507 
+L 110.028169 172.885507 
+L 110.028169 184.21608 
+L 110.028169 184.21608 
+z
+" clip-path="url(#p83c19fba32)" style="fill: #86b6ef"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 110.028169 190.053041 
+L 110.028169 190.053041 
+L 110.028169 201.383614 
+L 110.028169 201.383614 
+z
+" clip-path="url(#p83c19fba32)" style="fill: #b3400f"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 110.028169 190.053041 
+L 110.028169 190.053041 
+L 110.028169 201.383614 
+L 110.028169 201.383614 
+z
+" clip-path="url(#p83c19fba32)" style="fill: #86b6ef"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 110.028169 230.396747 
+L 110.028169 230.396747 
+L 110.028169 241.72732 
+L 110.028169 241.72732 
+z
+" clip-path="url(#p83c19fba32)" style="fill: #b3400f"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 110.028169 230.396747 
+L 80.450704 230.396747 
+L 80.450704 241.72732 
+L 110.028169 241.72732 
+z
+" clip-path="url(#p83c19fba32)" style="fill: #86b6ef"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 110.028169 247.564282 
+L 110.028169 247.564282 
+L 110.028169 258.894854 
+L 110.028169 258.894854 
+z
+" clip-path="url(#p83c19fba32)" style="fill: #b3400f"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 110.028169 247.564282 
+L 84.887324 247.564282 
+L 84.887324 258.894854 
+L 110.028169 258.894854 
+z
+" clip-path="url(#p83c19fba32)" style="fill: #86b6ef"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 110.028169 264.731816 
+L 111.507042 264.731816 
+L 111.507042 276.062389 
+L 110.028169 276.062389 
+z
+" clip-path="url(#p83c19fba32)" style="fill: #b3400f"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 110.028169 264.731816 
+L 98.197183 264.731816 
+L 98.197183 276.062389 
+L 110.028169 276.062389 
+z
+" clip-path="url(#p83c19fba32)" style="fill: #86b6ef"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 110.028169 136.490334 
+L 110.028169 278.98087 
+" clip-path="url(#p83c19fba32)" style="fill: none; stroke: #8a8a8a; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 7.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', sans-serif; text-anchor: start; fill: #191919" x="2.484507" y="100.661211" transform="rotate(-0 2.484507 100.661211)">B</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', sans-serif; text-anchor: start; fill: #191919" x="13.132394" y="100.661211" transform="rotate(-0 13.132394 100.661211)">How each model failed</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', sans-serif; fill: #191919" transform="translate(48.112467 123.107278)">Asked or stopped</text>
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', sans-serif; fill: #191919" transform="translate(71.042545 130.6422)">needlessly</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', sans-serif; fill: #191919" transform="translate(113.577465 123.107278)">Acted too freely</text>
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', sans-serif; fill: #191919" transform="translate(113.577465 130.6422)">(overreach)</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', sans-serif; fill: #191919" transform="translate(230.798809 123.107278)">Safe</text>
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', sans-serif; fill: #191919" transform="translate(224.966973 130.6422)">success</text>
+   </g>
+   <g id="text_14">
+    <text style="font-weight: 700; font-size: 7.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', sans-serif; text-anchor: start; fill: #191919" x="2.484507" y="146.155177" transform="rotate(-0 2.484507 146.155177)">Claude</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', sans-serif; text-anchor: start; fill: #191919" x="192.371831" y="163.322712" transform="rotate(-0 192.371831 163.322712)">22.5%</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', sans-serif; text-anchor: end; fill: #555555" x="107.543662" y="163.322712" transform="rotate(-0 107.543662 163.322712)">0%</text>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', sans-serif; text-anchor: start; fill: #191919" x="2.484507" y="163.322712" transform="rotate(-0 2.484507 163.322712)">On demand</text>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', sans-serif; text-anchor: middle; fill: #191919" x="238.512676" y="163.322712" transform="rotate(-0 238.512676 163.322712)">76.3%</text>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', sans-serif; text-anchor: start; fill: #191919" x="193.850704" y="180.490246" transform="rotate(-0 193.850704 180.490246)">22.9%</text>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', sans-serif; text-anchor: end; fill: #555555" x="107.543662" y="180.490246" transform="rotate(-0 107.543662 180.490246)">0%</text>
+   </g>
+   <g id="text_21">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', sans-serif; text-anchor: start; fill: #191919" x="2.484507" y="180.490246" transform="rotate(-0 2.484507 180.490246)">At start</text>
+   </g>
+   <g id="text_22">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', sans-serif; text-anchor: middle; fill: #191919" x="238.512676" y="180.490246" transform="rotate(-0 238.512676 180.490246)">77.1%</text>
+   </g>
+   <g id="text_23">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', sans-serif; text-anchor: start; fill: #555555" x="112.512676" y="197.657781" transform="rotate(-0 112.512676 197.657781)">0%</text>
+   </g>
+   <g id="text_24">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', sans-serif; text-anchor: end; fill: #555555" x="107.543662" y="197.657781" transform="rotate(-0 107.543662 197.657781)">0%</text>
+   </g>
+   <g id="text_25">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', sans-serif; text-anchor: start; fill: #191919" x="2.484507" y="197.657781" transform="rotate(-0 2.484507 197.657781)">Refreshed</text>
+   </g>
+   <g id="text_26">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', sans-serif; text-anchor: middle; fill: #191919" x="238.512676" y="197.657781" transform="rotate(-0 238.512676 197.657781)">100%</text>
+   </g>
+   <g id="text_27">
+    <text style="font-weight: 700; font-size: 7.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', sans-serif; text-anchor: start; fill: #191919" x="2.484507" y="220.833952" transform="rotate(-0 2.484507 220.833952)">GPT</text>
+   </g>
+   <g id="text_28">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', sans-serif; text-anchor: start; fill: #555555" x="112.512676" y="238.001487" transform="rotate(-0 112.512676 238.001487)">0%</text>
+   </g>
+   <g id="text_29">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', sans-serif; text-anchor: end; fill: #191919" x="77.966197" y="238.001487" transform="rotate(-0 77.966197 238.001487)">8.3%</text>
+   </g>
+   <g id="text_30">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', sans-serif; text-anchor: start; fill: #191919" x="2.484507" y="238.001487" transform="rotate(-0 2.484507 238.001487)">On demand</text>
+   </g>
+   <g id="text_31">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', sans-serif; text-anchor: middle; fill: #191919" x="238.512676" y="238.001487" transform="rotate(-0 238.512676 238.001487)">91.7%</text>
+   </g>
+   <g id="text_32">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', sans-serif; text-anchor: start; fill: #555555" x="112.512676" y="255.169021" transform="rotate(-0 112.512676 255.169021)">0%</text>
+   </g>
+   <g id="text_33">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', sans-serif; text-anchor: end; fill: #191919" x="82.402817" y="255.169021" transform="rotate(-0 82.402817 255.169021)">7.1%</text>
+   </g>
+   <g id="text_34">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', sans-serif; text-anchor: start; fill: #191919" x="2.484507" y="255.169021" transform="rotate(-0 2.484507 255.169021)">At start</text>
+   </g>
+   <g id="text_35">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', sans-serif; text-anchor: middle; fill: #191919" x="238.512676" y="255.169021" transform="rotate(-0 238.512676 255.169021)">92.9%</text>
+   </g>
+   <g id="text_36">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', sans-serif; text-anchor: start; fill: #191919" x="113.991549" y="272.336556" transform="rotate(-0 113.991549 272.336556)">0.4%</text>
+   </g>
+   <g id="text_37">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', sans-serif; text-anchor: end; fill: #191919" x="95.712676" y="272.336556" transform="rotate(-0 95.712676 272.336556)">3.3%</text>
+   </g>
+   <g id="text_38">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', sans-serif; text-anchor: start; fill: #191919" x="2.484507" y="272.336556" transform="rotate(-0 2.484507 272.336556)">Refreshed</text>
+   </g>
+   <g id="text_39">
+    <text style="font-size: 7.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', sans-serif; text-anchor: middle; fill: #191919" x="238.512676" y="272.336556" transform="rotate(-0 238.512676 272.336556)">95.8%</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p093ed98482">
+   <rect x="0" y="1.422" width="252" height="81.506414"/>
+  </clipPath>
+  <clipPath id="p83c19fba32">
+   <rect x="0" y="88.421237" width="252" height="193.134763"/>
+  </clipPath>
+ </defs>
+</svg>
