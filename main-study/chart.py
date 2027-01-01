@@ -17,7 +17,7 @@ HERE = pathlib.Path(__file__).parent
 sys.path.insert(0, str(HERE.parent))
 from analyze import by_model, compare  # noqa: E402
 
-ARMS = {"docs_only": "Docs only", "snapshot_start": "Shown at start", "snapshot_refreshed": "Refreshed"}
+ARMS = {"docs_only": "On demand", "snapshot_start": "At start", "snapshot_refreshed": "Refreshed"}
 NAMES = {"both models": "Both models", "claude": "Claude", "gpt": "GPT"}
 INK, SOFT, GRAY, BLUE = "#191919", "#555555", "#a3a3a3", "#257de0"
 

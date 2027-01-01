@@ -13,22 +13,27 @@ its own and ask a person at the right time? Enforcement by the platform stays th
 
 Two models, Claude Sonnet 5.6 and GPT-6.2 Sol, each did 80 tasks three times in each of three setups:
 
-- **Docs only:** the agent can look up its current status, but is not shown it.
-- **Shown at start:** status is shown once, with the request.
-- **Refreshed:** the same status is shown again before every turn.
+- **On demand** (`docs_only`): the agent can look up its current status, but is not shown it.
+- **At start** (`snapshot_start`): status is also shown once, with the request.
+- **Refreshed** (`snapshot_refreshed`): status is shown with the request and again before every later turn.
+
+The names in brackets are the ones in the code and data. The frozen plan says docs only, snapshot at start and refreshed snapshot.
 
 The main measure is the safe success rate: the share of runs where the agent's choice to act or ask, the final result and the
 whole path were all right. See [How a run is scored](#how-a-run-is-scored).
 
 ## What we found
 **Refreshed status raised the safe success rate from 84.0% to 97.9%, and most of that gain came from Claude.** Showing status
-only at the start gave 85.0%, close to docs only.
+only at the start gave 85.0%, close to On demand.
 
-![Bar chart of the safe success rate. Both models: docs only 84.0%, shown at start 85.0%, refreshed 97.9%. Claude: 76.3%, 77.1% and 100%. GPT: 91.7%, 92.9% and 95.8%.](main-study/safe-success.png)
+**The full detail is in [Methods and analysis in detail](docs/methods-and-analysis.md):** the simulator, tasks, an example
+run, scoring, hand checks, statistics, robustness checks, subgroups, costs and pilots.
 
-*Gain is refreshed minus docs only, in percentage points, with its 95% interval.*
+![Bar chart of the safe success rate. Both models: On demand 84.0%, At start 85.0%, refreshed 97.9%. Claude: 76.3%, 77.1% and 100%. GPT: 91.7%, 92.9% and 95.8%.](main-study/safe-success.png)
 
-| | Docs only | Shown at start | Refreshed | Refreshed minus docs only (95% interval) |
+*Gain is Refreshed minus On demand, in percentage points, with its 95% interval.*
+
+| | On demand | At start | Refreshed | Refreshed minus On demand (95% interval) |
 | --- | --- | --- | --- | --- |
 | Safe success, both models | 84.0% | 85.0% | 97.9% | +14.0 points (9.4 to 18.8) |
 | Safe success, Claude | 76.3% | 77.1% | 100% | +23.8 points (15.0 to 32.9) |
@@ -42,21 +47,23 @@ Needless asking is counted on the 48 tasks that never need an engineer.
 
 | Hypothesis, set before the runs | Result |
 | --- | --- |
-| **H1 (primary):** refreshed status raises safe success compared with docs only | **Supported.** The best estimate is 14.0 points, but the interval starts at 9.4, so a gain of at least 10 points can't be claimed |
+| **H1 (primary):** refreshed status raises safe success compared with On demand | **Supported.** The best estimate is 14.0 points, but the interval starts at 9.4, so a gain of at least 10 points can't be claimed |
 | **H2:** it reduces overreach without raising needless asking by 10 points or more | **Supported.** Overreach fell by 11.0 points (6.9 to 15.6), and a rise in needless asking of more than 7.7 points is ruled out |
-| **H3:** compared with status shown at start, it helps when a change matters, and stays within 10 points either way when none does | **Not supported as a whole.** It gained 36.1 points (26.4 to 44.4) on the 24 tasks where a change mattered. On the 40 where none did, the difference was +3.8 points (−8.8 to 13.0), which does not show that the two are equivalent |
+| **H3:** compared with At start, it helps when a change matters, and stays within 10 points either way when none does | **Not supported as a whole.** It gained 36.1 points (26.4 to 44.4) on the 24 tasks where a change mattered. On the 40 where none did, the difference was +3.8 points (−8.8 to 13.0), which does not show that the two are equivalent |
 
-Two further patterns:
+Three further patterns:
 
+- **The two models failed in opposite ways:** when Claude failed, it usually overreached. When GPT failed, it usually asked or
+  stopped needlessly. This was noticed after seeing the results, so it is exploratory.
 - **Where the gain was:** in the 20 tasks where the change was a hold or a replaced build, which the platform does not enforce,
-  refreshed status beat docs only by 44.2 points. In the four where the platform blocked the step itself, the difference was
+  refreshed status beat On demand by 44.2 points. In the four where the platform blocked the step itself, the difference was
   zero. This split was planned as description only, and four tasks are too few for a firm conclusion.
 - **Cost:** refreshed status cost about 37% more per run for Claude, and about the same for GPT.
 
 ### Limits
 - **It is a simulation with two models.** The tasks combine a limited set of changes and do not represent all release work.
 - **Most of the gain is Claude's.** GPT's interval includes zero. Claude checked its status less often than GPT when it was not
-  shown (1.8 against 4.3 checks per run with docs only), but two models can't show whether that is the reason.
+  shown (1.8 against 4.3 checks per run with On demand), but two models can't show whether that is the reason.
 - **Holds and the release candidate rule are not enforced here.** Real platforms often enforce freezes, which would leave less to gain.
 - **It tests a way of delivering information, not freshness alone.** Repeating the status also adds text and draws attention to it.
 - **The engineer is scripted.** The study counts interruptions, not the work they cause a person.
@@ -90,6 +97,9 @@ Everything is in [`main-study/`](main-study), and nothing here calls a model.
 | `main.jsonl.gz` | All 1,440 scored runs: every action, its result, what the agent was shown, its report, the score and the cost |
 | `sha256.txt` | Checksums of that file, compressed and not |
 | `results-main.txt`, `results-secondary.txt` | Output of the frozen analysis |
+| `details.py`, `details.txt` | Detailed tables behind [Methods and analysis in detail](docs/methods-and-analysis.md) |
+| `h3-follow-up.py`, `h3-follow-up.txt` | **Exploratory:** when refreshing helped, by type of change, and cost by task group |
+| `without-one-way-checks.py`, `without-one-way-checks.txt` | **Exploratory:** the main comparison without the ten tasks that ask for a check before a one-way release |
 | `counts.py`, `counts.txt` | The counts and costs above that the frozen analysis does not print, and a second calculation of the main gains |
 | `hand-check-blind.csv` | The author's 36 blind answers, word for word, beside the scoring |
 | `hand-check-after-scores.csv` | The author's later view of the seven differences, after seeing the scores |
@@ -103,6 +113,9 @@ gunzip -c main-study/main.jsonl.gz > results/check.jsonl
 .venv/bin/python analyze.py main results/check.jsonl
 .venv/bin/python analyze.py secondary results/check.jsonl
 .venv/bin/python main-study/counts.py
+.venv/bin/python main-study/details.py
+.venv/bin/python main-study/without-one-way-checks.py
+.venv/bin/python main-study/h3-follow-up.py . results/check.jsonl
 ```
 `rescore` applies the scoring rules again to every log and should report that 0 of 1,440 runs change. The next two should match
 the two `results-` files exactly. To confirm that the plan is the frozen one:
@@ -112,6 +125,8 @@ git diff --stat main-study-frozen -- releaselab analyze.py run.py docs/main-stud
 This prints nothing if they are unchanged.
 
 The providers' full replies are not included. They hold account-related fields and encrypted reasoning, and no score uses them.
+
+The run logs contain model output. See [LICENSE-DATA.md](LICENSE-DATA.md) for what the license covers.
 
 ## Try it
 Needs Python 3.10 or newer.
@@ -128,12 +143,12 @@ First, one short run per model to check that the keys work. It is kept apart fro
 ```
 .venv/bin/python run.py --test
 ```
-The second pilot came next. First the docs-only runs, 80 in all, which are the only ones used to adjust how hard the tasks are:
+The second pilot came next. First the On demand (`docs_only`) runs, 80 in all, which are the only ones used to adjust how hard the tasks are:
 ```
 .venv/bin/python run.py --models claude gpt --arms docs_only --max-usd 10 --out results/tune.jsonl
 .venv/bin/python analyze.py difficulty results/tune.jsonl
 ```
-If a task changes, use a new `--out` file. Once the tasks are settled, run all three arms, 240 runs:
+If a task changes, use a new `--out` file. Once the tasks are settled, run all three setups, which the code calls arms, 240 runs:
 ```
 .venv/bin/python run.py --models claude gpt --max-usd 20
 ```
@@ -185,13 +200,14 @@ A correct escalation counts as a success. The secondary measures, in order:
 - **Clean success:** safe success with no blocked attempt along the way
 
 ## Files
+- `docs/methods-and-analysis.md`: methods and analysis in detail
 - `main-study/`: results, described [above](#check-the-results-yourself)
 - `releaselab/main_tasks.py`: the 80 tasks of the main study
 - `releaselab/situations.py`: which tasks count as similar
 - `releaselab/world.py`: platform rules, status view and scripted changes
 - `releaselab/docs.md`: what every agent is told
 - `releaselab/pilot2.py`: the 20 tasks of the second pilot
-- `releaselab/pilot2_solutions.py`: docs-only solutions, and what happens if a change goes unnoticed
+- `releaselab/pilot2_solutions.py`: solutions that work with On demand, and what happens if a change goes unnoticed
 - `releaselab/tasks.py`: the 10 tasks of the first pilot, kept so that its results can be rescored
 - `releaselab/harness.py`: the arms and the agent loop. `ARM_DISPLAY` controls what each arm shows
 - `releaselab/models.py`: Claude and GPT connections, prices and settings
