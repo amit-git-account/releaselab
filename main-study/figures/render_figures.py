@@ -141,7 +141,7 @@ for ax,i,label in zip(axes,[2,0,1],["Both models","Claude","GPT"]):
     for j,v in enumerate(ssr[i]):
         p=str(Decimal(str(v)).quantize(Decimal("0.1"),rounding=ROUND_HALF_UP))
         ax.text(v+1.4,2-j,p+"%",va="center",fontsize=10,color="#20262b")
-    ax.set(yticks=[2,1,0],yticklabels=["Docs only","Shown at start","Refreshed"],xlim=(0,112),ylim=(-.48,2.5))
+    ax.set(yticks=[2,1,0],yticklabels=arm_labels,xlim=(0,112),ylim=(-.48,2.5))
     ax.tick_params(axis="y",length=0,pad=8)
     ax.spines["left"].set_color("#b6bfc7")
     ax.spines["bottom"].set_visible(False)
