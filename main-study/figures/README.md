@@ -12,7 +12,7 @@ python main-study/figures/render_figures.py --study-dir main-study
 python main-study/figures/figure-3-two-panels.py main-study/main.jsonl.gz main-study/figures
 ```
 
-The second command draws the paper's Figure 3 from the saved scores, checks the number of runs behind each bar, and prints the counts. It writes SVG, PDF and PNG. The first command draws every other figure except Figure 1, which is a hand-made diagram kept as a PNG.
+The second command draws the paper's Figure 3 from the saved scores, checks the number of runs behind each bar, and prints the counts. It writes SVG, PDF and PNG. The first command draws every other figure except Figure 1, which has no script here and is kept as a PNG.
 
 `render_figures.py` checks the archived run SHA-256, 1,440 unique run cells, task counts and SSR counts. It derives success rates, failure diagnostic counts and costs from the saved scored runs; it reads the intervals from the frozen analysis outputs, rather than recalculating them with a different bootstrap seed. It generates SVG (vector, editable text) and PNG (300 dpi). No API calls or new model runs are required. The SVGs, the two scripts and the Figure 1 PNG are versioned here; all other PNG and PDF files are generated locally.
 
