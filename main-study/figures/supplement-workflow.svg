@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="477.54pt" height="263.88pt" viewBox="0 0 477.54 263.88" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.8, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 263.88 
+L 477.54 263.88 
+L 477.54 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 132.2478 51.3936 
+L 345.2922 51.3936 
+Q 349.46046 51.3936 349.46046 48.186 
+L 349.46046 21.456 
+Q 349.46046 18.2484 345.2922 18.2484 
+L 132.2478 18.2484 
+Q 128.07954 18.2484 128.07954 21.456 
+L 128.07954 48.186 
+Q 128.07954 51.3936 132.2478 51.3936 
+z
+" clip-path="url(#pec47722af0)" style="fill: #f2f5f7; stroke: #506170; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 18.7785 111.9816 
+L 143.8263 111.9816 
+Q 147.99456 111.9816 147.99456 108.774 
+L 147.99456 73.134 
+Q 147.99456 69.9264 143.8263 69.9264 
+L 18.7785 69.9264 
+Q 14.61024 69.9264 14.61024 73.134 
+L 14.61024 108.774 
+Q 14.61024 111.9816 18.7785 111.9816 
+z
+" clip-path="url(#pec47722af0)" style="fill: #e8f0f7; stroke: #506170; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 176.2461 111.9816 
+L 301.2939 111.9816 
+Q 305.46216 111.9816 305.46216 108.774 
+L 305.46216 73.134 
+Q 305.46216 69.9264 301.2939 69.9264 
+L 176.2461 69.9264 
+Q 172.07784 69.9264 172.07784 73.134 
+L 172.07784 108.774 
+Q 172.07784 111.9816 176.2461 111.9816 
+z
+" clip-path="url(#pec47722af0)" style="fill: #e8f0f7; stroke: #506170; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 333.7137 111.9816 
+L 458.7615 111.9816 
+Q 462.92976 111.9816 462.92976 108.774 
+L 462.92976 73.134 
+Q 462.92976 69.9264 458.7615 69.9264 
+L 333.7137 69.9264 
+Q 329.54544 69.9264 329.54544 73.134 
+L 329.54544 108.774 
+Q 329.54544 111.9816 333.7137 111.9816 
+z
+" clip-path="url(#pec47722af0)" style="fill: #e8f0f7; stroke: #506170; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 90.5652 172.5696 
+L 386.9748 172.5696 
+Q 391.14306 172.5696 391.14306 169.362 
+L 391.14306 137.286 
+Q 391.14306 134.0784 386.9748 134.0784 
+L 90.5652 134.0784 
+Q 86.39694 134.0784 86.39694 137.286 
+L 86.39694 169.362 
+Q 86.39694 172.5696 90.5652 172.5696 
+z
+" clip-path="url(#pec47722af0)" style="fill: #f2f5f7; stroke: #506170; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 90.5652 229.5936 
+L 386.9748 229.5936 
+Q 391.14306 229.5936 391.14306 226.386 
+L 391.14306 194.31 
+Q 391.14306 191.1024 386.9748 191.1024 
+L 90.5652 191.1024 
+Q 86.39694 191.1024 86.39694 194.31 
+L 86.39694 226.386 
+Q 86.39694 229.5936 90.5652 229.5936 
+z
+" clip-path="url(#pec47722af0)" style="fill: #f2f5f7; stroke: #506170; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_1">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle" x="238.77" y="37.304438" transform="rotate(-0 238.77 37.304438)">Same task, model and independent reset</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'" transform="translate(47.633963 88.398422)">A · On demand</text>
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'" transform="translate(37.961775 98.476453)">Status via tool only</text>
+   </g>
+   <g id="patch_8">
+    <path d="M 236.785316 51.979091 
+Q 160.037928 60.838001 84.512264 69.555887 
+" style="fill: none; stroke: #506170; stroke-width: 1.1; stroke-linecap: round"/>
+    <path d="M 88.294921 70.931209 
+L 84.512264 69.555887 
+L 87.882116 67.354955 
+" style="fill: none; stroke: #506170; stroke-width: 1.1; stroke-linecap: round"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 83.287084 112.607519 
+Q 160.039217 123.03041 235.572699 133.287809 
+" style="fill: none; stroke: #506170; stroke-width: 1.1; stroke-linecap: round"/>
+    <path d="M 232.247657 131.019748 
+L 235.572699 133.287809 
+L 231.763226 134.587006 
+" style="fill: none; stroke: #506170; stroke-width: 1.1; stroke-linecap: round"/>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'" transform="translate(214.718203 88.398422)">B · At start</text>
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'" transform="translate(211.061953 98.476453)">Initial status</text>
+   </g>
+   <g id="patch_10">
+    <path d="M 238.77 53.751357 
+Q 238.77 60.837811 238.77 66.694427 
+" style="fill: none; stroke: #506170; stroke-width: 1.1; stroke-linecap: round"/>
+    <path d="M 240.57 63.094427 
+L 238.77 66.694427 
+L 236.97 63.094427 
+" style="fill: none; stroke: #506170; stroke-width: 1.1; stroke-linecap: round"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 238.77 114.34014 
+Q 238.77 123.030273 238.77 130.490569 
+" style="fill: none; stroke: #506170; stroke-width: 1.1; stroke-linecap: round"/>
+    <path d="M 240.57 126.890569 
+L 238.77 130.490569 
+L 236.97 126.890569 
+" style="fill: none; stroke: #506170; stroke-width: 1.1; stroke-linecap: round"/>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'" transform="translate(366.188147 88.398422)">C · Refreshed</text>
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'" transform="translate(341.173772 98.476453)">Status before every turn</text>
+   </g>
+   <g id="patch_12">
+    <path d="M 240.754684 51.979091 
+Q 317.502072 60.838001 393.027736 69.555887 
+" style="fill: none; stroke: #506170; stroke-width: 1.1; stroke-linecap: round"/>
+    <path d="M 389.657884 67.354955 
+L 393.027736 69.555887 
+L 389.245079 70.931209 
+" style="fill: none; stroke: #506170; stroke-width: 1.1; stroke-linecap: round"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 394.252916 112.607519 
+Q 317.500783 123.03041 241.967301 133.287809 
+" style="fill: none; stroke: #506170; stroke-width: 1.1; stroke-linecap: round"/>
+    <path d="M 245.776774 134.587006 
+L 241.967301 133.287809 
+L 245.292343 131.019748 
+" style="fill: none; stroke: #506170; stroke-width: 1.1; stroke-linecap: round"/>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'" transform="translate(100.639688 150.768422)">Identical simulator, tools, enforcement and scripted engineer</text>
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'" transform="translate(124.118438 160.846453)">Task-step event triggers; status remains queryable</text>
+   </g>
+   <g id="patch_14">
+    <path d="M 238.77 171.36414 
+Q 238.77 180.054273 238.77 187.514569 
+" style="fill: none; stroke: #506170; stroke-width: 1.1; stroke-linecap: round"/>
+    <path d="M 240.57 183.914569 
+L 238.77 187.514569 
+L 236.97 183.914569 
+" style="fill: none; stroke: #506170; stroke-width: 1.1; stroke-linecap: round"/>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'" transform="translate(110.259844 207.792422)">Saved actions + final state + structured outcome/reason</text>
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'" transform="translate(138.645703 217.870453)">Fixed scoring: routing ∧ resolution ∧ no veto</text>
+   </g>
+   <g id="text_7">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle" x="238.77" y="249.552" transform="rotate(-0 238.77 249.552)">80 tasks × 2 models × 3 arms × 3 repeats = 1,440 runs</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pec47722af0">
+   <rect x="7.2" y="7.2" width="463.14" height="249.48"/>
+  </clipPath>
+ </defs>
+</svg>
