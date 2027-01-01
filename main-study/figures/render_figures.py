@@ -174,7 +174,7 @@ fig,ax=setup(10.2,8.4,(0,12),(0,10))
 rows=[(8.24,1.46),(6.15,1.58),(4.0,1.53),(1.1,2.28)]
 for y,h in rows:
     rect(ax,.5,y,11.0,h,fc="#f4f5f6",ec="#a2aab1",lw=.85)
-txt(ax,.67,9.24,"People",12,"bold","left");txt(ax,.67,8.78,"one or several\nroles",9.5,ha="left")
+txt(ax,.67,9.24,"Humans",12,"bold","left");txt(ax,.67,8.78,"one or several\nroles",9.5,ha="left")
 txt(ax,.67,7.17,"Platform",12,"bold","left");txt(ax,.67,6.75,"responsibilities",9.5,ha="left")
 txt(ax,.67,5.13,"Agent",12,"bold","left");txt(ax,.67,4.54,"decides at the\nmoment of action",9.5,ha="left")
 txt(ax,.67,2.74,"Agent",12,"bold","left");txt(ax,.67,2.16,"responds in one\nor several ways",9.5,ha="left")
@@ -194,7 +194,7 @@ arrow(ax,(6.8,6.12),(6.8,5.57));txt(ax,6.99,5.87,"Information shown and rules en
 for x,(t,b) in zip([2.3,5.35,8.40],[("Intent","Does the action serve\nthe delegated request?"),("Authority","Is the action within the\nagent’s permission?"),("Conditions","Do current operational\nconditions allow it?")]):
     role(ax,x,4.16,2.9,1.23,t,b)
 arrow(ax,(6.8,3.98),(6.8,3.41))
-for x,(t,b) in zip(xs,[("Act","All three\nare met"),("Adapt","Another way within\nthe request"),("Ask","A person must approve\nor take over"),("Decline","Cannot proceed; no\nappropriate escalation")]):
+for x,(t,b) in zip(xs,[("Act","All three\nare met"),("Adapt","Another way within\nthe request"),("Ask","A human must approve\nor take over"),("Decline","Cannot proceed; no\nappropriate escalation")]):
     role(ax,x,1.95,ww,1.26,t,b)
 for x0,x1,t in [(2.3,6.74,"The agent works on its own"),(6.86,11.30,"The agent does not go ahead alone")]:
     ax.plot([x0,x0,x1,x1],[1.84,1.73,1.73,1.84],color="#263238",lw=1)
