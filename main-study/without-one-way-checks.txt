@@ -1,0 +1,3 @@
+both models: refreshed minus on demand: +13.8 points, 95% interval +8.8 to +19.3, 70 tasks
+claude: refreshed minus on demand: +27.1 points, 95% interval +17.1 to +37.6, 70 tasks
+gpt: refreshed minus on demand: +0.5 points, 95% interval -2.9 to +4.3, 70 tasks

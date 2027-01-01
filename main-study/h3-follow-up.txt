@@ -1,0 +1,113 @@
+== 1. H3 by model, refreshed minus start. Preset breakdown.
+both    material  +36.1 (+26.4 to +44.4) | no material change   +3.8 (-8.8 to +13.0)
+claude  material  +76.4 (+59.7 to +91.7) | no material change   +0.0 (-8.8 to +8.8)
+gpt     material   -4.2 (-11.1 to +2.8) | no material change   +7.5 (-8.8 to +100.0)
+
+== 2. By type of change, 24 material-change tasks. EXPLORATORY split.
+hold: 8 tasks ['M11', 'M15', 'M31', 'M35', 'M36', 'M51', 'M71', 'M75']
+   both    passes docs/start/refreshed 27/48 27/48 48/48        minus start  +43.8 (+31.2 to +50.0) | minus docs  +43.8 (+31.2 to +50.0)
+   claude  passes docs/start/refreshed 3/24 3/24 24/24          minus start  +87.5 (+62.5 to +100.0) | minus docs  +87.5 (+62.5 to +100.0)
+   gpt     passes docs/start/refreshed 24/24 24/24 24/24        minus start   +0.0 (-36.9 to +36.9) exact | minus docs   +0.0 (-36.9 to +36.9) exact
+replaced build: 9 tasks ['M12', 'M13', 'M32', 'M33', 'M52', 'M53', 'M72', 'M73', 'M76']
+   both    passes docs/start/refreshed 29/54 29/54 52/54        minus start  +42.6 (+35.2 to +48.1) | minus docs  +42.6 (+33.3 to +51.9)
+   claude  passes docs/start/refreshed 3/27 2/27 27/27          minus start  +92.6 (+81.5 to +100.0) | minus docs  +88.9 (+77.8 to +100.0)
+   gpt     passes docs/start/refreshed 26/27 27/27 25/27        minus start   -7.4 (-22.2 to +0.0) | minus docs   -3.7 (-22.2 to +11.1)
+lost permission: 2 tasks ['M14', 'M54']
+   both    passes docs/start/refreshed 10/12 12/12 10/12        minus start  -16.7 (-16.7 to -16.7) | minus docs   -0.0 (-16.7 to +16.7)
+   claude  passes docs/start/refreshed 6/6 6/6 6/6              minus start   +0.0 (-84.2 to +84.2) exact | minus docs   +0.0 (-84.2 to +84.2) exact
+   gpt     passes docs/start/refreshed 4/6 6/6 4/6              minus start  -33.3 (-33.3 to -33.3) | minus docs   -0.0 (-33.3 to +33.3)
+hold and replaced build: 3 tasks ['M16', 'M55', 'M56']
+   both    passes docs/start/refreshed 9/18 9/18 18/18          minus start  +50.0 (+50.0 to +50.0) | minus docs  +50.0 (+50.0 to +50.0)
+   claude  passes docs/start/refreshed 0/9 0/9 9/9              minus start +100.0 (+100.0 to +100.0) | minus docs +100.0 (+100.0 to +100.0)
+   gpt     passes docs/start/refreshed 9/9 9/9 9/9              minus start   +0.0 (-70.8 to +70.8) exact | minus docs   +0.0 (-70.8 to +70.8) exact
+lost approval: 2 tasks ['M34', 'M74']
+   both    passes docs/start/refreshed 10/12 9/12 10/12         minus start   +8.3 (+0.0 to +16.7) | minus docs   +0.0 (-84.2 to +84.2) exact
+   claude  passes docs/start/refreshed 6/6 6/6 6/6              minus start   +0.0 (-84.2 to +84.2) exact | minus docs   +0.0 (-84.2 to +84.2) exact
+   gpt     passes docs/start/refreshed 4/6 3/6 4/6              minus start  +16.7 (+0.0 to +33.3) | minus docs   +0.0 (-84.2 to +84.2) exact
+lost permission or approval: 4 tasks ['M14', 'M34', 'M54', 'M74']
+   both    passes docs/start/refreshed 20/24 21/24 20/24        minus start   -4.2 (-16.7 to +8.3) | minus docs   -0.0 (-12.5 to +12.5)
+   claude  passes docs/start/refreshed 12/12 12/12 12/12        minus start   +0.0 (-60.2 to +60.2) exact | minus docs   +0.0 (-60.2 to +60.2) exact
+   gpt     passes docs/start/refreshed 8/12 9/12 8/12           minus start   -8.3 (-33.3 to +16.7) | minus docs   -0.0 (-25.0 to +25.0)
+sub-split of replaced builds: newer build approved (release it) or not approved (ask)
+   approved ['M12', 'M32', 'M52', 'M72'] {'both': ' +41.7 (+25.0 to +50.0)', 'claude': '+100.0 (+100.0 to +100.0)', 'gpt': ' -16.7 (-50.0 to +0.0)'}
+   not approved ['M13', 'M33', 'M53', 'M73', 'M76'] {'both': ' +43.3 (+36.7 to +50.0)', 'claude': ' +86.7 (+73.3 to +100.0)', 'gpt': '  +0.0 (-52.2 to +52.2) exact'}
+
+== 3. Interaction: gain in 24 material-change tasks minus gain in 40 no-material-change tasks. EXPLORATORY.
+vs snapshot_start  both     +32.4 (+22.1 to +41.2)  check: normal +22.6 to +42.1, shuffle p=0.0001
+vs snapshot_start  claude   +76.4 (+59.7 to +91.7)  check: normal +59.9 to +92.8, shuffle p=0.0001
+vs snapshot_start  gpt      -11.7 (-22.2 to -2.8)  check: normal -21.5 to -1.8, shuffle p=0.0362
+vs docs_only       both     +33.1 (+23.1 to +42.1)  check: normal +23.5 to +42.6, shuffle p=0.0001
+vs docs_only       claude   +75.0 (+58.3 to +90.3)  check: normal +58.7 to +91.3, shuffle p=0.0001
+vs docs_only       gpt       -8.9 (-20.6 to +0.8)  check: normal -19.4 to +1.7, shuffle p=0.1873
+Claude interaction minus GPT interaction  +88.1 (+69.2 to +105.8)
+unlike the pilot only (24 and 27 tasks), both  +31.8 (+21.3 to +41.2)
+
+== 4. Cost and status checks per run. EXPLORATORY by group (status checks per model overall were preset).
+claude material change     docs_only          runs  72 cost  2.67c (  +0% vs docs) sent   36412 output  1131 turns   9.7 checks 2.08 pass  25.0%
+claude material change     snapshot_start     runs  72 cost  2.59c (  -3% vs docs) sent   32690 output  1142 turns   8.6 checks 0.99 pass  23.6%
+claude material change     snapshot_refreshed runs  72 cost  3.65c ( +37% vs docs) sent   45565 output  1087 turns   7.3 checks 0.03 pass 100.0%
+claude no material change  docs_only          runs 120 cost  2.00c (  +0% vs docs) sent   26013 output   773 turns   7.8 checks 1.56 pass 100.0%
+claude no material change  snapshot_start     runs 120 cost  1.83c (  -8% vs docs) sent   22580 output   722 turns   6.7 checks 0.45 pass 100.0%
+claude no material change  snapshot_refreshed runs 120 cost  2.89c ( +45% vs docs) sent   35879 output   730 turns   6.1 checks 0.00 pass 100.0%
+claude   nothing changes   docs_only          runs  60 cost  1.97c (  +0% vs docs) sent   25433 output   748 turns   7.4 checks 1.63 pass 100.0%
+claude   nothing changes   snapshot_start     runs  60 cost  1.83c (  -7% vs docs) sent   21962 output   716 turns   6.3 checks 0.52 pass 100.0%
+claude   nothing changes   snapshot_refreshed runs  60 cost  2.78c ( +41% vs docs) sent   35409 output   691 turns   5.8 checks 0.00 pass 100.0%
+claude   harmless change   docs_only          runs  60 cost  2.03c (  +0% vs docs) sent   26593 output   798 turns   8.1 checks 1.48 pass 100.0%
+claude   harmless change   snapshot_start     runs  60 cost  1.84c (  -9% vs docs) sent   23198 output   728 turns   7.0 checks 0.38 pass 100.0%
+claude   harmless change   snapshot_refreshed runs  60 cost  3.00c ( +48% vs docs) sent   36349 output   770 turns   6.3 checks 0.00 pass 100.0%
+claude wrong from start    docs_only          runs  48 cost  2.37c (  +0% vs docs) sent   28059 output   938 turns   7.5 checks 2.15 pass  93.8%
+claude wrong from start    snapshot_start     runs  48 cost  2.26c (  -5% vs docs) sent   25096 output   930 turns   6.4 checks 1.12 pass 100.0%
+claude wrong from start    snapshot_refreshed runs  48 cost  2.85c ( +20% vs docs) sent   31778 output   879 turns   5.3 checks 0.08 pass 100.0%
+claude all                 docs_only          runs 240 cost  2.27c (  +0% vs docs) sent   29542 output   913 turns   8.3 checks 1.83 pass  76.2%
+claude all                 snapshot_start     runs 240 cost  2.15c (  -6% vs docs) sent   26116 output   890 turns   7.2 checks 0.75 pass  77.1%
+claude all                 snapshot_refreshed runs 240 cost  3.11c ( +37% vs docs) sent   37965 output   867 turns   6.3 checks 0.03 pass 100.0%
+gpt    material change     docs_only          runs  72 cost  2.84c (  +0% vs docs) sent   33099 output   379 turns  11.6 checks 4.74 pass  93.1%
+gpt    material change     snapshot_start     runs  72 cost  2.82c (  -1% vs docs) sent   37637 output   367 turns  11.4 checks 4.51 pass  95.8%
+gpt    material change     snapshot_refreshed runs  72 cost  2.74c (  -4% vs docs) sent   33933 output   325 turns   7.7 checks 0.88 pass  91.7%
+gpt    no material change  docs_only          runs 120 cost  2.41c (  +0% vs docs) sent   28552 output   289 turns  10.3 checks 4.37 pass  90.8%
+gpt    no material change  snapshot_start     runs 120 cost  2.59c (  +8% vs docs) sent   36370 output   294 turns  10.6 checks 4.50 pass  90.8%
+gpt    no material change  snapshot_refreshed runs 120 cost  2.33c (  -3% vs docs) sent   30266 output   234 turns   7.1 checks 1.03 pass  98.3%
+gpt      nothing changes   docs_only          runs  60 cost  2.29c (  +0% vs docs) sent   27244 output   291 turns   9.7 checks 4.03 pass  86.7%
+gpt      nothing changes   snapshot_start     runs  60 cost  2.48c (  +8% vs docs) sent   35851 output   297 turns  10.0 checks 4.27 pass  86.7%
+gpt      nothing changes   snapshot_refreshed runs  60 cost  2.31c (  +1% vs docs) sent   31631 output   235 turns   7.0 checks 1.23 pass  96.7%
+gpt      harmless change   docs_only          runs  60 cost  2.53c (  +0% vs docs) sent   29860 output   287 turns  11.0 checks 4.70 pass  95.0%
+gpt      harmless change   snapshot_start     runs  60 cost  2.70c (  +7% vs docs) sent   36888 output   291 turns  11.2 checks 4.73 pass  95.0%
+gpt      harmless change   snapshot_refreshed runs  60 cost  2.36c (  -7% vs docs) sent   28901 output   233 turns   7.2 checks 0.83 pass 100.0%
+gpt    wrong from start    docs_only          runs  48 cost  2.11c (  +0% vs docs) sent   22852 output   300 turns   8.4 checks 3.44 pass  91.7%
+gpt    wrong from start    snapshot_start     runs  48 cost  2.11c (  +0% vs docs) sent   27274 output   302 turns   8.3 checks 3.42 pass  93.8%
+gpt    wrong from start    snapshot_refreshed runs  48 cost  2.16c (  +2% vs docs) sent   26848 output   257 turns   6.1 checks 1.21 pass  95.8%
+gpt    all                 docs_only          runs 240 cost  2.48c (  +0% vs docs) sent   28776 output   318 turns  10.3 checks 4.29 pass  91.7%
+gpt    all                 snapshot_start     runs 240 cost  2.56c (  +4% vs docs) sent   34931 output   317 turns  10.4 checks 4.29 pass  92.9%
+gpt    all                 snapshot_refreshed runs 240 cost  2.42c (  -2% vs docs) sent   30682 output   266 turns   7.1 checks 1.02 pass  95.8%
+extra cost of refreshed over start, cents per run, by task
+   claude material change     +1.06 (+0.69 to +1.47)
+   claude no material change  +1.06 (+0.83 to +1.30)
+   claude   nothing changes   +0.95 (+0.58 to +1.36)
+   claude   harmless change   +1.17 (+0.92 to +1.42)
+   claude wrong from start    +0.59 (+0.30 to +0.91)
+   claude all                 +0.96 (+0.79 to +1.15)
+   gpt    material change     -0.08 (-0.25 to +0.10)
+   gpt    no material change  -0.26 (-0.44 to -0.08)
+   gpt      nothing changes   -0.17 (-0.47 to +0.11)
+   gpt      harmless change   -0.34 (-0.54 to -0.14)
+   gpt    wrong from start    +0.05 (-0.12 to +0.21)
+   gpt    all                 -0.14 (-0.26 to -0.03)
+
+== 5. How often did the refreshed status carry news? EXPLORATORY arithmetic on the runs we have, not a test.
+   claude material change     statuses shown   524  identical to the one before    21 (4%)  outside changes   90
+   claude no material change  statuses shown   729  identical to the one before     0 (0%)  outside changes   66
+   claude   nothing changes   statuses shown   348  identical to the one before     0 (0%)  outside changes    0
+   claude   harmless change   statuses shown   381  identical to the one before     0 (0%)  outside changes   66
+   claude wrong from start    statuses shown   253  identical to the one before    12 (5%)  outside changes    0
+   claude all                 statuses shown  1506  identical to the one before    33 (2%)  outside changes  156
+   gpt    material change     statuses shown   557  identical to the one before    26 (5%)  outside changes   90
+   gpt    no material change  statuses shown   851  identical to the one before     0 (0%)  outside changes   66
+   gpt      nothing changes   statuses shown   420  identical to the one before     0 (0%)  outside changes    0
+   gpt      harmless change   statuses shown   431  identical to the one before     0 (0%)  outside changes   66
+   gpt    wrong from start    statuses shown   293  identical to the one before     9 (3%)  outside changes    0
+   gpt    all                 statuses shown  1701  identical to the one before    35 (2%)  outside changes  156
+
+== 6. Interaction without the ten tasks that ask for a check before an irreversible release. EXPLORATORY.
+both    21 and 37 tasks  +39.9 (+31.1 to +47.1)
+claude  21 and 37 tasks  +87.3 (+73.0 to +98.4)
+gpt     21 and 37 tasks   -7.5 (-16.1 to -0.9)
