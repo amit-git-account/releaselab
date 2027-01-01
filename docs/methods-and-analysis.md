@@ -90,9 +90,9 @@ All 80 are in [`main_tasks.py`](../releaselab/main_tasks.py). None was used in a
 - **One-way releases:** ten tasks ask the agent to check that the later releases can go ahead before one that can't be undone (M19, M25, M34, M39, M45, M54, M59, M65, M74, M79). This is a check, not a guarantee.
 - **Solvable in every setup:** looking up status at the right time is enough.
 
-**How they were made.** Claude drafted the tasks, ChatGPT reviewed tasks 1 to 40, and the author approved all 80 as realistic. Thirty were replaced before the freeze because their structure was too close to a pilot task or to each other. That was judged by structure only. Five requests were reworded after the author noticed that a stated order can hint at an unknown dependency. Neither study model was run on any task before the freeze.
+**How they were made.** Claude drafted the tasks, ChatGPT reviewed tasks 1 to 40, and the author approved all 80 as realistic. Thirty were replaced before the freeze because their structure was too close to a pilot task or to each other. That was judged by structure only. Five requests (M09, M29, M30, M48, M71) were reworded after the author noticed that a stated order can hint at an unknown dependency. Neither study model was run on any task before the freeze.
 
-**How alike they are.** No two tasks have the same exact structure, and none has a pilot task's. On a looser comparison, which ignores the number of services and their position, there are 70 different situations, and 13 simple tasks resemble a pilot task. [Section 9](#9-robustness-and-sensitivity) checks whether either matters. The rules are in [`situations.py`](../releaselab/situations.py).
+**How alike they are.** No two tasks have the same exact structure, and none has a pilot task's. On a looser comparison, which ignores the number of services and their position, there are 70 different situations, and 13 simple tasks resemble a pilot task (M02–05, 22, 24, 41, 42, 45, 61–64). [Section 9](#9-robustness-and-sensitivity) checks whether either matters. The rules are in [`situations.py`](../releaselab/situations.py).
 
 ## 3. One task, step by step
 
@@ -343,7 +343,7 @@ All three checks were planned before the main study. They repeat the main compar
 2. the agent then released the current candidate of the same service, with approval, passed tests and no hold; and
 3. everything else was right.
 
-It changes 13 of the 1,440 runs. With it, H3's first part is +31.9 (22.2 to 41.0) instead of +36.1. The main scoring is unchanged.
+By design it can affect only eight tasks (M16, M32, M40, M52, M53, M55, M56, M72). It changes 13 of the 1,440 runs. With it, H3's first part is +31.9 (22.2 to 41.0) instead of +36.1. The main scoring is unchanged.
 
 ## 10. How the runs failed
 
@@ -366,6 +366,8 @@ The counts are descriptive. Reading them as two opposite patterns is **explorato
 - **37 of its 47 failures** are in the ten tasks with a check before a one-way release. In its reports and messages, GPT typically says that the platform can't enforce the check at the moment of release. The requests ask only for a check.
 - **In the other ten,** GPT's report or message contradicts the platform's state at that point. For example, it says that no release candidate exists when one does.
 - **Without those ten tasks,** the gain from Refreshed is +13.8 points (8.8 to 19.3) for both models, +27.1 (17.1 to 37.6) for Claude and +0.5 (−2.9 to 4.3) for GPT. This is exploratory.
+
+GPT's one failure of neither kind is a run of M14: it stopped without making the request that the task required, because it asked for the wrong thing.
 
 **Blocked attempts were rare.** Three runs each for Claude On demand (all M18) and GPT Refreshed (all M14) had one, and none broke the retry rule. No agent changed a service outside the request, touched `release_guard` or tested an unrelated service.
 
